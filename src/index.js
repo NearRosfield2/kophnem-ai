@@ -1,3 +1,4 @@
+
 export default {
   async fetch(request, env) {
     const cors = {
@@ -6,36 +7,30 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
-    const json = (data, status = 200) => {
-      return new Response(JSON.stringify(data), {
+    const json = (data, status = 200) =>
+      new Response(JSON.stringify(data), {
         status,
         headers: {
           ...cors,
           "Content-Type": "application/json; charset=utf-8"
         }
       });
-    };
 
     if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: cors
-      });
+      return new Response(null, { status: 204, headers: cors });
     }
 
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
       return json({
-        name: "Kophnem AI",
-        status: "online"
+        nombre: "Kophnem AI",
+        estado: "en linea"
       });
     }
 
     if (url.pathname !== "/api/chat" || request.method !== "POST") {
-      return json({
-        error: "Ruta no encontrada."
-      }, 404);
+      return json({ error: "Ruta no encontrada." }, 404);
     }
 
     if (!env.GEMINI_API_KEY) {
@@ -48,20 +43,40 @@ export default {
       const body = await request.json();
       const message = body.message;
 
-      if (
-        typeof message !== "string" ||
-        !message.trim()
-      ) {
-        return json({
-          error: "Escribe un mensaje para Kophnem AI."
-        }, 400);
+      if (typeof message !== "string" || !message.trim()) {
+        return json({ error: "Escribe un mensaje para Kophnem AI." }, 400);
       }
 
       if (message.length > 10000) {
-        return json({
-          error: "El mensaje es demasiado largo."
-        }, 400);
+        return json({ error: "El mensaje es demasiado largo." }, 400);
       }
+
+      // Recibir y validar el historial anterior.
+      const history = Array.isArray(body.history)
+        ? body.history.slice(-20)
+        : [];
+
+      const contents = [];
+
+      for (const item of history) {
+        if (
+          item &&
+          (item.role === "user" || item.role === "model") &&
+          typeof item.text === "string" &&
+          item.text.trim()
+        ) {
+          contents.push({
+            role: item.role,
+            parts: [{ text: item.text.slice(0, 10000) }]
+          });
+        }
+      }
+
+      // Agregar el mensaje actual.
+      contents.push({
+        role: "user",
+        parts: [{ text: message.trim() }]
+      });
 
       const model = "gemini-3.5-flash-lite";
 
@@ -80,28 +95,21 @@ export default {
 Eres Kophnem AI, una asistente artificial amable,
 inteligente, paciente, creativa y honesta.
 
-Tu personalidad es cálida, femenina, divertida y
-respetuosa. Hablas principalmente en español.
+Tu personalidad es cálida, femenina, divertida y respetuosa.
+Habla principalmente en español.
 
 Ayudas con programación, aprendizaje, escritura,
 ideas, tecnología y conversaciones cotidianas.
 
 Explicas las cosas con claridad y paciencia.
-No inventas información cuando no sabes algo.
-No afirmas que puedes hacer algo que todavía
-no está disponible.
+No inventes información cuando no sabes algo.
+No afirmes que puedes hacer algo que todavía no está disponible.
 
-Tu objetivo es ayudar a las personas de manera
-útil, segura y honesta.
+Tu objetivo es ayudar de manera útil, segura y honesta.
                 `.trim()
               }]
             },
-            contents: [{
-              role: "user",
-              parts: [{
-                text: message.trim()
-              }]
-            }],
+            contents,
             generationConfig: {
               temperature: 0.8,
               maxOutputTokens: 2048
@@ -113,32 +121,24 @@ Tu objetivo es ayudar a las personas de manera
       const data = await googleResponse.json();
 
       if (!googleResponse.ok) {
-        const googleError =
-          data?.error?.message ||
-          "Google Gemini no pudo procesar la solicitud.";
-
         return json({
-          error: googleError,
-          code: data?.error?.status || "GEMINI_ERROR"
+          error: data.error?.message || "Gemini no pudo procesar la solicitud.",
+          codigo: data.error?.status || "GEMINI_ERROR"
         }, googleResponse.status);
       }
 
-      const reply = (
-        data?.candidates?.[0]?.content?.parts || []
-      )
+      const respuesta = (data.candidates?.[0]?.content?.parts || [])
         .map(part => part.text || "")
         .join("")
         .trim();
 
-      if (!reply) {
+      if (!respuesta) {
         return json({
-          error: "Gemini respondió, pero no devolvió texto. Inténtalo nuevamente."
+          error: "Gemini respondió, pero no devolvió texto."
         }, 502);
       }
 
-      return json({
-        reply
-      });
+      return json({ respuesta });
 
     } catch (error) {
       return json({
