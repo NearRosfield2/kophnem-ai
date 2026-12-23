@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,398 +6,350 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0717">
 <title>Kophnem AI</title>
-
 <style>
 :root {
   color-scheme: dark;
-  --bg: #0b0717;
-  --panel: #141026;
-  --panel2: #1b1732;
-  --line: #38284f;
-  --text: #f7f4ff;
-  --muted: #a79fbd;
-  --purple: #8b5cf6;
-  --purple2: #7041d9;
-  --green: #50d6a8;
+  --bg:#0b0717;
+  --panel:#141026;
+  --line:#38284f;
+  --text:#f7f4ff;
+  --muted:#a79fbd;
+  --purple:#8b5cf6;
+  --purple2:#7041d9;
+  --green:#50d6a8;
 }
-
-* { box-sizing: border-box; }
-
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  background:
-    radial-gradient(ellipse at 50% -15%, #35215f, transparent 45%),
-    var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
+  margin:0;
+  background:radial-gradient(ellipse at 50% -15%,#35215f,transparent 45%),var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
-
-button, textarea, input { font: inherit; }
-button { cursor: pointer; }
-
-.app {
-  display: flex;
-  min-height: 100vh;
-}
-
+button,textarea,input,select { font:inherit; }
+button { cursor:pointer; }
+.app { display:flex; min-height:100vh; }
 .side {
-  width: 270px;
-  flex-shrink: 0;
-  background: #100d20;
-  border-right: 1px solid var(--line);
-  padding: 18px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  width:270px;
+  flex-shrink:0;
+  background:#100d20;
+  border-right:1px solid var(--line);
+  padding:18px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
 }
-
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 18px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 8px 18px;
+  border-bottom:1px solid var(--line);
 }
-
 .logo {
-  width: 70px;
-  height: 70px;
-  object-fit: contain;
-  border-radius: 12px;
+  width:70px;
+  height:70px;
+  object-fit:contain;
+  border-radius:12px;
 }
-
-.brand strong { display: block; }
-.brand small { color: var(--muted); }
-
+.brand strong { display:block; }
+.brand small { color:var(--muted); }
 .new {
-  border: 1px solid #5c45a0;
-  background: #21183d;
-  color: white;
-  padding: 13px;
-  border-radius: 12px;
-  text-align: left;
+  border:1px solid #5c45a0;
+  background:#21183d;
+  color:white;
+  padding:13px;
+  border-radius:12px;
+  text-align:left;
 }
-
 .side-label {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1px;
-  margin-top: 8px;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+  margin-top:8px;
 }
-
 .history {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-y: auto;
-  flex: 1;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  overflow-y:auto;
+  flex:1;
 }
-
 .history-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  text-align: left;
-  color: #ddd6ef;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  padding: 10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  text-align:left;
+  color:#ddd6ef;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:9px;
+  padding:10px;
 }
-
-.history-item.active,
-.history-item:hover {
-  background: #211b39;
-  border-color: var(--line);
+.history-item.active,.history-item:hover {
+  background:#211b39;
+  border-color:var(--line);
 }
-
 .history-title {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  flex: 1;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  flex:1;
 }
-
 .delete {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  padding: 4px;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  padding:4px;
 }
-
 .sidefoot {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  padding: 10px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  padding:10px;
 }
-
 main {
-  width: min(900px, 100%);
-  margin: 0 auto;
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 0 22px;
+  width:min(900px,100%);
+  margin:0 auto;
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  padding:0 22px;
 }
-
 .top {
-  height: 68px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  height:68px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
 }
-
 .top-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
 }
-
 .top strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
-
 .status {
-  color: var(--green);
-  font-size: 13px;
-  white-space: nowrap;
+  color:var(--green);
+  font-size:13px;
+  white-space:nowrap;
 }
-
 .menu {
-  display: none;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: white;
-  border-radius: 9px;
-  padding: 9px 12px;
+  display:none;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:white;
+  border-radius:9px;
+  padding:9px 12px;
 }
-
 .chat {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 25px 0 18px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:25px 0 18px;
 }
-
 .welcome {
-  text-align: center;
-  padding: 25px 10px;
+  text-align:center;
+  padding:25px 10px;
 }
-
-.mark {
-  font-size: 48px;
-  margin-bottom: 10px;
-}
-
-.welcome h2 {
-  font-size: 24px;
-  margin: 8px;
-}
-
-.welcome p {
-  color: var(--muted);
-  line-height: 1.6;
-}
-
+.mark { font-size:48px; margin-bottom:10px; }
+.welcome h2 { font-size:24px; margin:8px; }
+.welcome p { color:var(--muted); line-height:1.6; }
 .messages {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
 }
-
 .msg {
-  max-width: 85%;
-  padding: 15px 17px;
-  border-radius: 16px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  max-width:85%;
+  padding:15px 17px;
+  border-radius:16px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
 }
-
 .msg.user {
-  align-self: flex-end;
-  background: #35245f;
-  border: 1px solid #6549a0;
+  align-self:flex-end;
+  background:#35245f;
+  border:1px solid #6549a0;
 }
-
 .msg.model {
-  align-self: flex-start;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  align-self:flex-start;
+  background:var(--panel);
+  border:1px solid var(--line);
 }
-
 .msg img {
-  display: block;
-  max-width: 100%;
-  max-height: 480px;
-  object-fit: contain;
-  border-radius: 12px;
-  margin-top: 12px;
+  display:block;
+  max-width:100%;
+  max-height:480px;
+  object-fit:contain;
+  border-radius:12px;
+  margin-top:12px;
 }
-
+.msg .chat-attachment {
+  width:min(260px,100%);
+  max-height:260px;
+  border:1px solid #7654ad;
+}
 .composer {
-  border: 1px solid #514078;
-  background: var(--panel);
-  border-radius: 20px;
-  padding: 14px;
-  margin-bottom: 12px;
+  border:1px solid #514078;
+  background:var(--panel);
+  border-radius:20px;
+  padding:14px;
+  margin-bottom:12px;
 }
-
 textarea {
-  width: 100%;
-  min-height: 75px;
-  resize: vertical;
-  color: white;
-    background: transparent;
-  border: 0;
-  outline: 0;
-  padding: 8px;
-  font-size: 16px;
+  width:100%;
+  min-height:75px;
+  resize:vertical;
+  color:white;
+  background:transparent;
+  border:0;
+  outline:0;
+  padding:8px;
+  font-size:16px;
 }
-
-textarea::placeholder { color: #89829e; }
-
+textarea::placeholder { color:#89829e; }
 .file-info {
-  color: var(--muted);
-  font-size: 12px;
-  padding: 8px;
+  color:var(--muted);
+  font-size:12px;
+  padding:8px;
 }
-
 .file-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:8px;
 }
-
 .file-chip {
-  background: linear-gradient(135deg, #30234f, #211a36);
-  border: 1px solid #7654ad;
-  padding: 10px 12px;
-  border-radius: 13px;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  color: #eee7ff;
-  box-shadow: 0 3px 12px #0003;
+  background:linear-gradient(135deg,#30234f,#211a36);
+  border:1px solid #7654ad;
+  padding:10px 12px;
+  border-radius:13px;
+  font-size:13px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  color:#eee7ff;
+  box-shadow:0 3px 12px #0003;
 }
-
-.file-chip span:nth-child(2) {
-  overflow-wrap: anywhere;
-  min-width: 0;
+.file-chip img {
+  width:54px;
+  height:54px;
+  object-fit:cover;
+  border-radius:9px;
+  flex-shrink:0;
 }
-
+.file-chip span { min-width:0; }
 .file-chip button {
-  background: #493052;
-  color: #ffb3c0;
-  border: 0;
-  border-radius: 50%;
-  width: 25px;
-  height: 25px;
-  flex-shrink: 0;
-  font-size: 18px;
-  cursor: pointer;
+  background:#493052;
+  color:#ffb3c0;
+  border:0;
+  border-radius:50%;
+  width:25px;
+  height:25px;
+  flex-shrink:0;
+  font-size:18px;
 }
-
 .composer-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
 }
-
 .tools {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
 }
-
-.tool {
-  background: #28203e;
-  color: white;
-  border: 1px solid #514078;
-  border-radius: 12px;
-  padding: 11px 13px;
+.tool,.style-select {
+  background:#28203e;
+  color:white;
+  border:1px solid #514078;
+  border-radius:12px;
+  padding:11px 13px;
 }
-
+.style-select { max-width:100%; }
+.image-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.image-actions button,.image-actions a {
+  background:#28203e;
+  color:#eee7ff;
+  border:1px solid #6549a0;
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:13px;
+  text-decoration:none;
+}
 .send {
-  background: linear-gradient(135deg, var(--purple), var(--purple2));
-  border: 0;
-  color: white;
-  border-radius: 12px;
-  padding: 13px 22px;
-  font-weight: bold;
+  background:linear-gradient(135deg,var(--purple),var(--purple2));
+  border:0;
+  color:white;
+  border-radius:12px;
+  padding:13px 22px;
+  font-weight:bold;
 }
-
 button:disabled {
-  opacity: .5;
-  cursor: not-allowed;
+  opacity:.5;
+  cursor:not-allowed;
 }
-
 .disclaimer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-  padding: 10px 0 18px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+  padding:10px 0 18px;
 }
-
-.overlay { display: none; }
-
+.overlay { display:none; }
 @media(max-width:700px) {
   .side {
-    display: none;
-    position: fixed;
-    z-index: 10;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: min(290px, 85vw);
-    box-shadow: 10px 0 40px #0009;
+    display:none;
+    position:fixed;
+    z-index:10;
+    top:0;
+    bottom:0;
+    left:0;
+    width:min(290px,85vw);
+    box-shadow:10px 0 40px #0009;
   }
-
-  .side.open { display: flex; }
-
-  main { padding: 0 14px; }
-  .menu { display: block; }
-  .msg { max-width: 94%; }
-  .welcome h2 { font-size: 21px; }
-
+  .side.open { display:flex; }
+  main { padding:0 14px; }
+  .menu { display:block; }
+  .msg { max-width:94%; }
+  .welcome h2 { font-size:21px; }
   .overlay.show {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: #0009;
-    z-index: 9;
+    display:block;
+    position:fixed;
+    inset:0;
+    background:#0009;
+    z-index:9;
   }
-
-  .composer-bottom { align-items: stretch; }
-  .tools { width: 100%; }
-  .send { width: 100%; }
+  .composer-bottom { align-items:stretch; }
+  .tools { width:100%; }
+  .tools > * { flex:1 1 auto; }
+  .style-select { min-width:145px; }
+  .send { width:100%; }
 }
 </style>
 </head>
-
 <body>
-
 <div class="overlay" id="overlay"></div>
-
 <div class="app">
-
 <aside class="side" id="sidebar">
   <div class="brand">
     <img class="logo"
@@ -407,14 +360,11 @@ button:disabled {
       <small>Tu asistente inteligente</small>
     </div>
   </div>
-
   <button class="new" id="newchat">＋ Nueva conversación</button>
-
   <div class="side-label">HISTORIAL</div>
   <div class="history" id="history">
     <div class="sidefoot">Cargando conversaciones...</div>
   </div>
-
   <div class="sidefoot">
     Kophnem AI · Tu espacio de conversación.<br>
     Las conversaciones se guardan en Cloudflare.
@@ -439,35 +389,32 @@ button:disabled {
         programar y crear. ¡Cuéntame qué necesitas!
       </p>
     </div>
-
     <div class="messages" id="messages" aria-live="polite"></div>
   </section>
 
   <section class="composer">
-    <textarea
-      id="prompt"
-      placeholder="Escribe tu mensaje a Kophnem AI..."
-    ></textarea>
+    <textarea id="prompt"
+      placeholder="Escribe tu mensaje a Kophnem AI..."></textarea>
 
     <div class="file-info">
       Puedes adjuntar imágenes, PDF o TXT. Máximo 3 archivos de hasta 3 MB cada uno.
     </div>
-
     <div class="file-list" id="fileList"></div>
 
     <div class="composer-bottom">
       <div class="tools">
         <button class="tool" id="attach">📎 Adjuntar</button>
+        <select class="style-select" id="imageStyle" aria-label="Estilo de imagen">
+          <option value="realista">📷 Realista</option>
+          <option value="anime">🌸 Anime</option>
+          <option value="caricatura">🎨 Caricatura</option>
+          <option value="3d">🧸 3D</option>
+        </select>
         <button class="tool" id="createImage">🎨 Crear imagen</button>
-        <input
-          type="file"
-          id="fileInput"
+        <input type="file" id="fileInput"
           accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"
-          multiple
-          hidden
-        >
+          multiple hidden>
       </div>
-
       <button class="send" id="send">Enviar ➤</button>
     </div>
   </section>
@@ -492,32 +439,32 @@ const fileInput = document.getElementById("fileInput");
 const fileList = document.getElementById("fileList");
 const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
+const imageStyle = document.getElementById("imageStyle");
+const createImageButton = document.getElementById("createImage");
 
 let ownerId = localStorage.getItem("kophnem_owner");
-
 if (!ownerId) {
   ownerId = crypto.randomUUID();
-  localStorage.setItem("kophnem_owner", ownerId);
+  localStorage.setItem("kophnem_owner",ownerId);
 }
 
 let currentConversation = null;
 let busy = false;
 let selectedFiles = [];
 
-// Almacenamiento local de imágenes generadas (no requiere cuenta ni tarjeta).
 const IMAGE_DB_NAME = "kophnem-local-images";
 const IMAGE_STORE_NAME = "generated-images";
 
 function openImageDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(IMAGE_DB_NAME, 1);
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open(IMAGE_DB_NAME,1);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(IMAGE_STORE_NAME)) {
-        db.createObjectStore(IMAGE_STORE_NAME, {
-          keyPath: "id",
-          autoIncrement: true
-                  });
+        db.createObjectStore(IMAGE_STORE_NAME,{
+          keyPath:"id",
+          autoIncrement:true
+        });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -527,8 +474,8 @@ function openImageDB() {
 
 async function saveGeneratedImage(record) {
   const db = await openImageDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IMAGE_STORE_NAME, "readwrite");
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction(IMAGE_STORE_NAME,"readwrite");
     tx.objectStore(IMAGE_STORE_NAME).add(record);
     tx.oncomplete = () => { db.close(); resolve(); };
     tx.onerror = () => { db.close(); reject(tx.error); };
@@ -538,13 +485,13 @@ async function saveGeneratedImage(record) {
 
 async function getGeneratedImages(conversationId) {
   const db = await openImageDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IMAGE_STORE_NAME, "readonly");
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction(IMAGE_STORE_NAME,"readonly");
     const request = tx.objectStore(IMAGE_STORE_NAME).getAll();
     request.onsuccess = () => {
       const records = (request.result || [])
         .filter(item => item.conversationId === conversationId)
-        .sort((a, b) => a.createdAt - b.createdAt);
+        .sort((a,b) => a.createdAt - b.createdAt);
       db.close();
       resolve(records);
     };
@@ -554,8 +501,8 @@ async function getGeneratedImages(conversationId) {
 
 async function deleteGeneratedImages(conversationId) {
   const db = await openImageDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IMAGE_STORE_NAME, "readwrite");
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction(IMAGE_STORE_NAME,"readwrite");
     const store = tx.objectStore(IMAGE_STORE_NAME);
     const request = store.getAll();
     request.onsuccess = () => {
@@ -568,21 +515,18 @@ async function deleteGeneratedImages(conversationId) {
   });
 }
 
-async function api(path, options = {}) {
-  const response = await fetch(API + path, {
+async function api(path,options={}) {
+  const response = await fetch(API + path,{
     ...options,
-    headers: {
-      "Content-Type": "application/json",
+    headers:{
+      "Content-Type":"application/json",
       ...(options.headers || {})
     }
   });
-
   const data = await response.json();
-
   if (!response.ok) {
     throw new Error(data.error || "No se pudo completar la solicitud.");
   }
-
   return data;
 }
 
@@ -595,12 +539,10 @@ document.getElementById("menu").onclick = () => {
   sidebar.classList.add("open");
   overlay.classList.add("show");
 };
-
 overlay.onclick = closeSidebar;
 
-function addMessage(role, text, imageUrl = null) {
+function addMessage(role,text,imageUrl=null,imageOptions=null,attachmentImages=[]) {
   welcome.style.display = "none";
-
   const element = document.createElement("div");
   element.className = "msg " + role;
 
@@ -608,15 +550,45 @@ function addMessage(role, text, imageUrl = null) {
   content.textContent = text || "";
   element.appendChild(content);
 
+  attachmentImages.forEach(item => {
+    const image = document.createElement("img");
+    image.className = "chat-attachment";
+    image.src = item.url;
+    image.alt = item.name || "Imagen adjunta";
+    element.appendChild(image);
+  });
+
   if (imageUrl) {
     const image = document.createElement("img");
     image.src = imageUrl;
     image.alt = "Imagen generada por Kophnem AI";
     element.appendChild(image);
+
+    const actions = document.createElement("div");
+    actions.className = "image-actions";
+
+    const download = document.createElement("a");
+    download.href = imageUrl;
+    download.download = "kophnem-ai-imagen.jpg";
+    download.textContent = "⬇ Descargar imagen";
+    actions.appendChild(download);
+
+    if (imageOptions && imageOptions.prompt) {
+      const regenerate = document.createElement("button");
+      regenerate.type = "button";
+      regenerate.textContent = "🔄 Regenerar";
+      regenerate.onclick = () => {
+        promptBox.value = imageOptions.prompt;
+        imageStyle.value = imageOptions.style || "realista";
+        createImageButton.click();
+      };
+      actions.appendChild(regenerate);
+    }
+    element.appendChild(actions);
   }
 
   messagesBox.appendChild(element);
-  element.scrollIntoView({ behavior: "smooth", block: "end" });
+  element.scrollIntoView({behavior:"smooth",block:"end"});
 }
 
 function clearChat() {
@@ -629,19 +601,16 @@ async function loadConversations() {
     const data = await api(
       "/api/conversations?ownerId=" + encodeURIComponent(ownerId)
     );
-
     historyBox.innerHTML = "";
 
     if (!data.conversations.length) {
-      historyBox.innerHTML =
-        '<div class="sidefoot">Todavía no hay conversaciones.</div>';
+      historyBox.innerHTML = '<div class="sidefoot">Todavía no hay conversaciones.</div>';
       return;
     }
 
     data.conversations.forEach(conversation => {
       const item = document.createElement("div");
       item.className = "history-item";
-
       if (conversation.id === currentConversation) {
         item.classList.add("active");
       }
@@ -657,21 +626,18 @@ async function loadConversations() {
 
       item.appendChild(name);
       item.appendChild(remove);
-
       name.onclick = () => openConversation(conversation.id);
 
       remove.onclick = async event => {
         event.stopPropagation();
-
         if (!confirm("¿Quieres eliminar esta conversación?")) return;
 
         try {
           await api(
             "/api/conversations/" + conversation.id +
             "?ownerId=" + encodeURIComponent(ownerId),
-            { method: "DELETE" }
+            {method:"DELETE"}
           );
-
           await deleteGeneratedImages(conversation.id);
 
           if (currentConversation === conversation.id) {
@@ -679,13 +645,11 @@ async function loadConversations() {
             clearChat();
             titleBox.textContent = "Nueva conversación";
           }
-
           await loadConversations();
         } catch (error) {
           alert(error.message);
         }
       };
-
       historyBox.appendChild(item);
     });
   } catch (error) {
@@ -695,19 +659,13 @@ async function loadConversations() {
 }
 
 async function createConversation() {
-  const data = await api("/api/conversations", {
-    method: "POST",
-    body: JSON.stringify({
-      ownerId,
-      title: "Nueva conversación"
-    })
+  const data = await api("/api/conversations",{
+    method:"POST",
+    body:JSON.stringify({ownerId,title:"Nueva conversación"})
   });
-
   currentConversation = data.conversation.id;
   titleBox.textContent = data.conversation.title;
-
   await loadConversations();
-
   return currentConversation;
 }
 
@@ -717,27 +675,27 @@ async function openConversation(id) {
       "/api/conversations/" + id +
       "/messages?ownerId=" + encodeURIComponent(ownerId)
     );
-
     currentConversation = id;
     clearChat();
 
     const conversations = await api(
       "/api/conversations?ownerId=" + encodeURIComponent(ownerId)
     );
-
     const selected = conversations.conversations.find(item => item.id === id);
-
-    titleBox.textContent = selected
-      ? selected.title
-      : "Conversación";
+    titleBox.textContent = selected ? selected.title : "Conversación";
 
     const savedImages = await getGeneratedImages(id);
-    for (let index = 0; index <= data.messages.length; index++) {
+    for (let index=0; index<=data.messages.length; index++) {
       savedImages
         .filter(image => image.afterCount === index)
         .forEach(image => {
-          addMessage("user", "🎨 Crear imagen:\n" + image.prompt);
-          addMessage("model", "¡Aquí tienes tu imagen! 💜", image.image);
+          addMessage("user","🎨 Crear imagen:\n" + image.prompt);
+          addMessage(
+            "model",
+            "¡Aquí tienes tu imagen! 💜",
+            image.image,
+            {prompt:image.prompt,style:image.style || "realista"}
+          );
         });
 
       if (index < data.messages.length) {
@@ -748,7 +706,6 @@ async function openConversation(id) {
         );
       }
     }
-
     await loadConversations();
     closeSidebar();
   } catch (error) {
@@ -757,14 +714,16 @@ async function openConversation(id) {
 }
 
 function updateFileList() {
+  fileList.querySelectorAll("img").forEach(img => {
+    if (img.src.startsWith("blob:")) URL.revokeObjectURL(img.src);
+  });
   fileList.innerHTML = "";
 
-  selectedFiles.forEach((file, index) => {
+  selectedFiles.forEach((file,index) => {
     const chip = document.createElement("div");
     chip.className = "file-chip";
 
     const icon = document.createElement("span");
-
     if (file.type.startsWith("image/")) {
       icon.textContent = "🖼️";
     } else if (file.type === "application/pdf") {
@@ -773,88 +732,98 @@ function updateFileList() {
       icon.textContent = "📄";
     }
 
+    if (file.type.startsWith("image/")) {
+      const thumbnail = document.createElement("img");
+      thumbnail.src = URL.createObjectURL(file);
+      thumbnail.alt = "Vista previa de " + file.name;
+      chip.appendChild(thumbnail);
+    }
+
     const name = document.createElement("span");
     name.textContent = file.name;
 
     const remove = document.createElement("button");
-        remove.textContent = "×";
+    remove.textContent = "×";
     remove.title = "Quitar archivo";
-
     remove.onclick = () => {
-      selectedFiles.splice(index, 1);
+      selectedFiles.splice(index,1);
       updateFileList();
     };
 
     chip.appendChild(icon);
     chip.appendChild(name);
     chip.appendChild(remove);
-
     fileList.appendChild(chip);
   });
 }
 
-document.getElementById("attach").onclick = () => {
-  fileInput.click();
-};
+document.getElementById("attach").onclick = () => fileInput.click();
 
 fileInput.onchange = () => {
   const incoming = Array.from(fileInput.files || []);
-
   for (const file of incoming) {
     if (selectedFiles.length >= 3) {
       alert("Puedes adjuntar hasta 3 archivos.");
       break;
     }
-
     const allowed = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "application/pdf",
-      "text/plain"
+      "image/jpeg","image/png","image/webp",
+      "application/pdf","text/plain"
     ];
-
     if (!allowed.includes(file.type)) {
       alert("Tipo no permitido: " + file.name);
       continue;
     }
-
-    if (file.size > 3 * 1024 * 1024) {
+    if (file.size > 3*1024*1024) {
       alert("El archivo supera los 3 MB: " + file.name);
       continue;
     }
-
     selectedFiles.push(file);
   }
-
   fileInput.value = "";
   updateFileList();
 };
 
-function fileToBase64(file) {
-  return new Promise((resolve, reject) => {
+function fileToDataURL(file) {
+  return new Promise((resolve,reject) => {
     const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("No se pudo mostrar " + file.name));
+    reader.readAsDataURL(file);
+  });
+}
 
-    reader.onload = () => {
-      const result = String(reader.result);
-      resolve(result.split(",")[1]);
-    };
-
+function fileToBase64(file) {
+  return new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1]);
     reader.onerror = () => reject(new Error("No se pudo leer " + file.name));
-
     reader.readAsDataURL(file);
   });
 }
 
 async function sendMessage() {
   const message = promptBox.value.trim();
-
   if ((!message && !selectedFiles.length) || busy) return;
 
   busy = true;
   sendButton.disabled = true;
 
   const files = [...selectedFiles];
+  const imagePreviews = [];
+
+  for (const file of files) {
+    if (file.type.startsWith("image/")) {
+      try {
+        imagePreviews.push({
+          name:file.name,
+          url:await fileToDataURL(file)
+        });
+      } catch (error) {
+        addMessage("model",error.message);
+      }
+    }
+  }
 
   promptBox.value = "";
   selectedFiles = [];
@@ -865,50 +834,41 @@ async function sendMessage() {
       files.map(file => file.name).join("\n") + "]"
     : "";
 
-  addMessage("user", message + attachmentNames);
+  addMessage("user",message + attachmentNames,null,null,imagePreviews);
 
   try {
-    if (!currentConversation) {
-      await createConversation();
-    }
+    if (!currentConversation) await createConversation();
 
     const attachments = [];
-
     for (const file of files) {
       attachments.push({
-        name: file.name,
-        mimeType: file.type,
-        data: await fileToBase64(file)
+        name:file.name,
+        mimeType:file.type,
+        data:await fileToBase64(file)
       });
     }
 
     const data = await api(
       "/api/conversations/" + currentConversation + "/messages",
       {
-        method: "POST",
-        body: JSON.stringify({
-          ownerId,
-          message,
-          attachments
-        })
+        method:"POST",
+        body:JSON.stringify({ownerId,message,attachments})
       }
     );
 
-    addMessage("model", data.reply);
+    addMessage("model",data.reply);
     await loadConversations();
 
     const conversations = await api(
       "/api/conversations?ownerId=" + encodeURIComponent(ownerId)
     );
-
     const selected = conversations.conversations.find(
       item => item.id === currentConversation
     );
-
     if (selected) titleBox.textContent = selected.title;
 
   } catch (error) {
-    addMessage("model", "No pude completar la solicitud: " + error.message);
+    addMessage("model","No pude completar la solicitud: " + error.message);
   } finally {
     busy = false;
     sendButton.disabled = false;
@@ -918,45 +878,50 @@ async function sendMessage() {
 
 sendButton.onclick = sendMessage;
 
-promptBox.addEventListener("keydown", event => {
+promptBox.addEventListener("keydown",event => {
   if (event.key === "Enter" && !event.shiftKey) {
     event.preventDefault();
     sendMessage();
   }
 });
 
-document.getElementById("createImage").onclick = async () => {
+createImageButton.onclick = async () => {
   const description = promptBox.value.trim();
+  const style = imageStyle.value;
 
   if (!description) {
     alert("Primero escribe cómo quieres que sea tu imagen.");
     promptBox.focus();
     return;
   }
-
   if (busy) return;
+
+  const styleInstructions = {
+    realista:"Estilo fotorrealista, iluminación natural, detalles realistas.",
+    anime:"Estilo anime japonés, ilustración anime detallada y colores expresivos.",
+    caricatura:"Estilo caricatura, formas expresivas, ilustración divertida y colorida.",
+    "3d":"Estilo render 3D, materiales detallados, iluminación cinematográfica y volumen realista."
+  };
+  const finalPrompt = description + ". " + styleInstructions[style];
 
   busy = true;
   sendButton.disabled = true;
-  document.getElementById("createImage").disabled = true;
-
+  createImageButton.disabled = true;
   promptBox.value = "";
 
-  addMessage("user", "🎨 Crear imagen:\n" + description);
+  addMessage("user","🎨 Crear imagen (" + style + "):\n" + description);
 
   try {
-    if (!currentConversation) {
-      await createConversation();
-    }
+    if (!currentConversation) await createConversation();
 
     const history = await api(
       "/api/conversations/" + currentConversation +
       "/messages?ownerId=" + encodeURIComponent(ownerId)
     );
 
-    const data = await api("/api/generate-image", {
-      method: "POST",
-      body: JSON.stringify({ prompt: description })
+    const data = await api("/api/generate-image",{
+      method:"POST",
+      body:JSON.stringify({prompt:finalPrompt})
     });
 
     if (!data.image) {
@@ -964,26 +929,28 @@ document.getElementById("createImage").onclick = async () => {
     }
 
     await saveGeneratedImage({
-      conversationId: currentConversation,
-      afterCount: history.messages.length,
-      prompt: description,
-      image: data.image,
-      createdAt: Date.now()
+      conversationId:currentConversation,
+      afterCount:history.messages.length,
+      prompt:description,
+      style,
+      image:data.image,
+      createdAt:Date.now()
     });
 
     addMessage(
       "model",
       "¡Aquí tienes tu imagen! 💜",
-      data.image
+      data.image,
+      {prompt:description,style}
     );
     await loadConversations();
 
   } catch (error) {
-    addMessage("model", "No pude generar la imagen: " + error.message);
+    addMessage("model","No pude generar la imagen: " + error.message);
   } finally {
     busy = false;
     sendButton.disabled = false;
-    document.getElementById("createImage").disabled = false;
+    createImageButton.disabled = false;
     promptBox.focus();
   }
 };
@@ -1001,6 +968,5 @@ document.getElementById("newchat").onclick = () => {
 
 loadConversations();
 </script>
-
 </body>
 </html>
