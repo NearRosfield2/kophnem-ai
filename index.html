@@ -8,7 +8,7 @@
 <title>Kophnem AI</title>
 <style>
 :root {
-  color-scheme: dark;
+  color-scheme:dark;
   --bg:#0b0717;
   --panel:#141026;
   --line:#38284f;
@@ -410,6 +410,10 @@ button:disabled {
           <option value="caricatura">🎨 Caricatura</option>
           <option value="3d">🧸 3D</option>
         </select>
+        <select class="style-select" id="contentMode" aria-label="Modo de contenido">
+          <option value="normal">🛡️ Modo normal</option>
+          <option value="adulto">🔞 Modo adulto 18+</option>
+        </select>
         <button class="tool" id="createImage">🎨 Crear imagen</button>
         <input type="file" id="fileInput"
           accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"
@@ -440,7 +444,28 @@ const fileList = document.getElementById("fileList");
 const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
 const imageStyle = document.getElementById("imageStyle");
+const contentMode = document.getElementById("contentMode");
 const createImageButton = document.getElementById("createImage");
+
+// El modo se conserva en este navegador. La selección no modifica
+// ni desactiva los filtros de seguridad del proveedor de imágenes.
+const savedContentMode = localStorage.getItem("kophnem_content_mode");
+contentMode.value = savedContentMode === "adulto" ? "adulto" : "normal";
+
+contentMode.addEventListener("change", () => {
+  if (contentMode.value === "adulto") {
+    const accepted = confirm(
+      "Vas a activar el modo adulto 18+. Los personajes deberán ser adultos. " +
+      "Este modo permite pedir una estética sensual o sugerente no explícita, " +
+      "pero no elimina los filtros de seguridad de Cloudflare. ¿Deseas continuar?"
+    );
+    if (!accepted) {
+      contentMode.value = "normal";
+      return;
+    }
+  }
+  localStorage.setItem("kophnem_content_mode", contentMode.value);
+});
 
 let ownerId = localStorage.getItem("kophnem_owner");
 if (!ownerId) {
@@ -580,6 +605,7 @@ function addMessage(role,text,imageUrl=null,imageOptions=null,attachmentImages=[
       regenerate.onclick = () => {
         promptBox.value = imageOptions.prompt;
         imageStyle.value = imageOptions.style || "realista";
+        contentMode.value = imageOptions.mode || "normal";
         createImageButton.click();
       };
       actions.appendChild(regenerate);
@@ -694,7 +720,11 @@ async function openConversation(id) {
             "model",
             "¡Aquí tienes tu imagen! 💜",
             image.image,
-            {prompt:image.prompt,style:image.style || "realista"}
+            {
+              prompt:image.prompt,
+              style:image.style || "realista",
+              mode:image.mode || "normal"
+            }
           );
         });
 
@@ -888,6 +918,7 @@ promptBox.addEventListener("keydown",event => {
 createImageButton.onclick = async () => {
   const description = promptBox.value.trim();
   const style = imageStyle.value;
+  const mode = contentMode.value;
 
   if (!description) {
     alert("Primero escribe cómo quieres que sea tu imagen.");
@@ -902,7 +933,14 @@ createImageButton.onclick = async () => {
     caricatura:"Estilo caricatura, formas expresivas, ilustración divertida y colorida.",
     "3d":"Estilo render 3D, materiales detallados, iluminación cinematográfica y volumen realista."
   };
-  const finalPrompt = description + ". " + styleInstructions[style];
+
+  const adultInstructions = mode === "adulto"
+    ? " Todos los personajes representados son adultos de 18 años o más. " +
+      "Se permite una estética elegante, sensual y sugerente no explícita, " +
+      "con ropa opaca y sin desnudez ni actos sexuales."
+    : " Contenido apto para todo público.";
+
+  const finalPrompt = description + ". " + styleInstructions[style] + adultInstructions;
 
   busy = true;
   sendButton.disabled = true;
@@ -933,6 +971,7 @@ createImageButton.onclick = async () => {
       afterCount:history.messages.length,
       prompt:description,
       style,
+      mode,
       image:data.image,
       createdAt:Date.now()
     });
@@ -941,12 +980,18 @@ createImageButton.onclick = async () => {
       "model",
       "¡Aquí tienes tu imagen! 💜",
       data.image,
-      {prompt:description,style}
+      {prompt:description,style,mode}
     );
     await loadConversations();
 
   } catch (error) {
-    addMessage("model","No pude generar la imagen: " + error.message);
+    const rawError = String(error.message || "");
+    const friendlyError = /8007|NSFW content/i.test(rawError)
+      ? "El generador de imágenes bloqueó esta descripción con su filtro de seguridad. " +
+        "El modo adulto no puede quitar ese filtro. Prueba una descripción " +
+        "sensual no explícita, con personajes claramente adultos y ropa opaca."
+      : "No pude generar la imagen: " + rawError;
+    addMessage("model",friendlyError);
   } finally {
     busy = false;
     sendButton.disabled = false;
