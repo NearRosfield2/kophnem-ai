@@ -31,16 +31,53 @@ export default {
       return json({ error: "La base de datos D1 no está conectada." }, 500);
     }
 
-    if (!env.GEMINI_API_KEY) {
-      return json({ error: "Falta configurar GEMINI_API_KEY." }, 500);
-    }
-
     const validOwner = value =>
       typeof value === "string" &&
       /^[a-zA-Z0-9_-]{8,100}$/.test(value);
 
     try {
+      // =====================================
+      // GENERAR IMÁGENES
+      // =====================================
+      if (path === "/api/generate-image" && request.method === "POST") {
+        if (!env.AI) {
+          return json({ error: "Workers AI no está conectado." }, 500);
+        }
+
+        const body = await request.json();
+        const prompt = typeof body.prompt === "string"
+          ? body.prompt.trim()
+          : "";
+
+        if (!prompt) {
+          return json({ error: "Describe la imagen que quieres crear." }, 400);
+        }
+
+        if (prompt.length > 2048) {
+          return json({ error: "La descripción supera los 2048 caracteres." }, 400);
+        }
+
+        const result = await env.AI.run(
+          "@cf/black-forest-labs/flux-1-schnell",
+          {
+            prompt,
+            steps: 4
+          }
+        );
+
+        if (!result || !result.image) {
+          return json({ error: "No se pudo generar la imagen." }, 502);
+        }
+
+        return json({
+          success: true,
+          image: "data:image/jpeg;base64," + result.image
+        });
+      }
+
+      // =====================================
       // CREAR CONVERSACIÓN
+      // =====================================
       if (path === "/api/conversations" && request.method === "POST") {
         const body = await request.json();
         const ownerId = body.ownerId;
@@ -50,6 +87,7 @@ export default {
         }
 
         const id = crypto.randomUUID();
+
         const title =
           typeof body.title === "string" && body.title.trim()
             ? body.title.trim().slice(0, 100)
@@ -65,7 +103,9 @@ export default {
         }, 201);
       }
 
+      // =====================================
       // LISTAR CONVERSACIONES
+      // =====================================
       if (path === "/api/conversations" && request.method === "GET") {
         const ownerId = url.searchParams.get("ownerId");
 
@@ -80,17 +120,24 @@ export default {
           ORDER BY updated_at DESC
         `).bind(ownerId).all();
 
-        return json({ conversations: result.results || [] });
+        return json({
+          conversations: result.results || []
+        });
       }
 
-      // OPERACIONES SOBRE UNA CONVERSACIÓN
-      const match = path.match(/^\/api\/conversations\/([^/]+)(?:\/messages)?$/);
+      // =====================================
+      // OPERACIONES DE UNA CONVERSACIÓN
+      // =====================================
+      const match = path.match(
+        /^\/api\/conversations\/([^/]+)(\/messages)?$/
+      );
 
       if (match) {
         const conversationId = match[1];
-        const isMessages = path.endsWith("/messages");
+        const isMessages = Boolean(match[2]);
 
         let body = {};
+
         if (request.method === "POST" || request.method === "PATCH") {
           body = await request.json();
         }
@@ -121,19 +168,22 @@ export default {
             ORDER BY id ASC
           `).bind(conversationId).all();
 
-          return json({ messages: result.results || [] });
+          return json({
+            messages: result.results || []
+          });
         }
 
-        // ENVIAR MENSAJE, CON O SIN ARCHIVOS
+        // ENVIAR MENSAJE Y RECIBIR RESPUESTA
         if (isMessages && request.method === "POST") {
-          const message =
-            typeof body.message === "string" ? body.message.trim() : "";
+          if (!env.GEMINI_API_KEY) {
+            return json({ error: "Falta configurar GEMINI_API_KEY." }, 500);
+          }
 
-          const attachments = Array.isArray(body.attachments)
-            ? body.attachments
-            : [];
+          const message = typeof body.message === "string"
+            ? body.message.trim()
+            : "";
 
-          if (!message && attachments.length === 0) {
+          if (!message && !Array.isArray(body.attachments)) {
             return json({ error: "Escribe un mensaje o adjunta un archivo." }, 400);
           }
 
@@ -141,74 +191,7 @@ export default {
             return json({ error: "El mensaje es demasiado largo." }, 400);
           }
 
-          if (attachments.length > 3) {
-            return json({ error: "Puedes adjuntar hasta 3 archivos por mensaje." }, 400);
-          }
-
-          const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "application/pdf",
-            "text/plain"
-          ];
-
-          const parts = [];
-          let attachmentNames = [];
-
-          for (const file of attachments) {
-            if (
-              !file ||
-              typeof file.name !== "string" ||
-              typeof file.mimeType !== "string" ||
-              typeof file.data !== "string"
-            ) {
-              return json({ error: "Uno de los archivos no es válido." }, 400);
-            }
-
-            if (!allowedTypes.includes(file.mimeType)) {
-              return json({
-                error: "Formato no compatible: " + file.name
-              }, 400);
-            }
-
-            if (file.data.length > 7_000_000) {
-              return json({
-                error: "El archivo es demasiado grande: " + file.name
-              }, 400);
-            }
-
-            attachmentNames.push(file.name);
-
-            if (file.mimeType === "text/plain") {
-              let decoded;
-              try {
-                decoded = atob(file.data);
-                const bytes = Uint8Array.from(decoded, c => c.charCodeAt(0));
-                const text = new TextDecoder().decode(bytes);
-                parts.push({
-                  text: `Contenido del archivo ${file.name}:\n${text.slice(0, 30000)}`
-                });
-              } catch {
-                return json({ error: "No se pudo leer el archivo de texto." }, 400);
-              }
-            } else {
-              parts.push({
-                inline_data: {
-                  mime_type: file.mimeType,
-                  data: file.data
-                }
-              });
-            }
-          }
-
-          const displayMessage = [
-            message,
-            attachmentNames.length
-              ? `[Archivos adjuntos: ${attachmentNames.join(", ")}]`
-              : ""
-          ].filter(Boolean).join("\n\n");
-
+          // Recuperar historial
           const previous = await env.DB.prepare(`
             SELECT role, content
             FROM conversation_messages
@@ -229,21 +212,84 @@ export default {
               parts: [{ text: item.content }]
             }));
 
-          const currentParts = [];
+          // Preparar mensaje actual y archivos
+          const parts = [];
 
           if (message) {
-            currentParts.push({ text: message });
-          } else if (attachments.length) {
-            currentParts.push({
-              text: "Analiza los archivos adjuntos y explícame su contenido."
-            });
+            parts.push({ text: message });
           }
 
-          currentParts.push(...parts);
+          const attachments = Array.isArray(body.attachments)
+            ? body.attachments
+            : [];
+
+          if (attachments.length > 3) {
+            return json({ error: "Puedes adjuntar hasta 3 archivos por mensaje." }, 400);
+          }
+
+          let attachmentDescription = "";
+
+          for (const file of attachments) {
+            if (
+              !file ||
+              typeof file.name !== "string" ||
+              typeof file.mimeType !== "string" ||
+              typeof file.data !== "string"
+            ) {
+              return json({ error: "Formato de archivo no válido." }, 400);
+            }
+
+            const mime = file.mimeType.toLowerCase();
+            const allowed = [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "application/pdf",
+              "text/plain"
+            ];
+
+            if (!allowed.includes(mime)) {
+              return json({
+                error: "Tipo no permitido. Usa JPG, PNG, WEBP, PDF o TXT."
+              }, 400);
+            }
+
+            if (file.data.length > 5 * 1024 * 1024) {
+              return json({ error: "El archivo es demasiado grande. Máximo 5 MB." }, 400);
+            }
+
+            attachmentDescription += `[Archivo adjunto: ${file.name}]\n`;
+
+            if (mime === "text/plain") {
+              try {
+                const decoded = atob(file.data);
+                const bytes = Uint8Array.from(decoded, c => c.charCodeAt(0));
+                const text = new TextDecoder().decode(bytes);
+
+                parts.push({
+                  text: `Contenido del archivo ${file.name}:\n${text.slice(0, 20000)}`
+                });
+              } catch {
+                return json({ error: "No se pudo leer el archivo TXT." }, 400);
+              }
+            } else {
+              parts.push({
+                inline_data: {
+                  mime_type: mime,
+                  data: file.data
+                }
+              });
+            }
+          }
+
+          // El mensaje se incorpora al historial de Gemini
+          if (!parts.length) {
+            parts.push({ text: "Hola." });
+          }
 
           contents.push({
             role: "user",
-            parts: currentParts
+            parts
           });
 
           const model = "gemini-3.5-flash-lite";
@@ -269,13 +315,10 @@ Habla principalmente en español.
 Ayudas con programación, aprendizaje, escritura,
 ideas, tecnología y conversaciones cotidianas.
 
-Puedes analizar imágenes y documentos que te envíen.
-Describe lo que realmente puedas observar o leer.
-Si no puedes interpretar algo, dilo con honestidad.
-
-Explicas las cosas con claridad y paciencia.
-No inventes información cuando no sabes algo.
-No afirmes que puedes hacer algo que todavía no está disponible.
+Puedes analizar imágenes y documentos adjuntos.
+Describe lo que realmente aparece en ellos.
+No inventes información cuando no sepas algo.
+No afirmes que puedes hacer algo que no está disponible.
 
 Tu objetivo es ayudar de manera útil, segura y honesta.
                     `.trim()
@@ -294,8 +337,7 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
 
           if (!googleResponse.ok) {
             return json({
-              error: data.error?.message || "Gemini no pudo responder.",
-              googleStatus: googleResponse.status
+              error: data.error?.message || "Gemini no pudo responder."
             }, googleResponse.status);
           }
 
@@ -310,13 +352,17 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
             }, 502);
           }
 
-          // GUARDAR MENSAJES Y ACTUALIZAR CONVERSACIÓN
+          // Guardar mensajes sin almacenar los archivos originales
+          const savedUserMessage =
+            (message || "Analiza los archivos adjuntos.") +
+            (attachmentDescription ? "\n" + attachmentDescription : "");
+
           await env.DB.batch([
             env.DB.prepare(`
               INSERT INTO conversation_messages
               (conversation_id, role, content)
               VALUES (?, 'user', ?)
-            `).bind(conversationId, displayMessage),
+            `).bind(conversationId, savedUserMessage),
 
             env.DB.prepare(`
               INSERT INTO conversation_messages
@@ -331,23 +377,19 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
             `).bind(conversationId)
           ]);
 
-          if (conversation.title === "Nueva conversación") {
+          if (conversation.title === "Nueva conversación" && message) {
             await env.DB.prepare(`
               UPDATE conversations
               SET title = ?
               WHERE id = ? AND owner_id = ?
-            `).bind(
-              (message || attachmentNames[0] || "Archivo adjunto").slice(0, 60),
-              conversationId,
-              ownerId
-            ).run();
+            `).bind(message.slice(0, 60), conversationId, ownerId).run();
           }
 
           return json({ reply });
         }
 
         // CAMBIAR TÍTULO
-        if (request.method === "PATCH") {
+        if (!isMessages && request.method === "PATCH") {
           const title = body.title;
 
           if (typeof title !== "string" || !title.trim()) {
@@ -358,17 +400,13 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
             UPDATE conversations
             SET title = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ? AND owner_id = ?
-          `).bind(
-            title.trim().slice(0, 100),
-            conversationId,
-            ownerId
-          ).run();
+          `).bind(title.trim().slice(0, 100), conversationId, ownerId).run();
 
           return json({ success: true });
         }
 
         // ELIMINAR CONVERSACIÓN
-        if (request.method === "DELETE") {
+        if (!isMessages && request.method === "DELETE") {
           await env.DB.batch([
             env.DB.prepare(`
               DELETE FROM conversation_messages
