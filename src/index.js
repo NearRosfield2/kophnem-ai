@@ -1,3 +1,4 @@
+
 export default {
   async fetch(request, env) {
     const cors = {
@@ -123,17 +124,90 @@ export default {
           return json({ messages: result.results || [] });
         }
 
-        // ENVIAR MENSAJE Y GUARDAR RESPUESTA
+        // ENVIAR MENSAJE, CON O SIN ARCHIVOS
         if (isMessages && request.method === "POST") {
-          const message = body.message;
+          const message =
+            typeof body.message === "string" ? body.message.trim() : "";
 
-          if (typeof message !== "string" || !message.trim()) {
-            return json({ error: "Escribe un mensaje." }, 400);
+          const attachments = Array.isArray(body.attachments)
+            ? body.attachments
+            : [];
+
+          if (!message && attachments.length === 0) {
+            return json({ error: "Escribe un mensaje o adjunta un archivo." }, 400);
           }
 
           if (message.length > 10000) {
             return json({ error: "El mensaje es demasiado largo." }, 400);
           }
+
+          if (attachments.length > 3) {
+            return json({ error: "Puedes adjuntar hasta 3 archivos por mensaje." }, 400);
+          }
+
+          const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "application/pdf",
+            "text/plain"
+          ];
+
+          const parts = [];
+          let attachmentNames = [];
+
+          for (const file of attachments) {
+            if (
+              !file ||
+              typeof file.name !== "string" ||
+              typeof file.mimeType !== "string" ||
+              typeof file.data !== "string"
+            ) {
+              return json({ error: "Uno de los archivos no es válido." }, 400);
+            }
+
+            if (!allowedTypes.includes(file.mimeType)) {
+              return json({
+                error: "Formato no compatible: " + file.name
+              }, 400);
+            }
+
+            if (file.data.length > 7_000_000) {
+              return json({
+                error: "El archivo es demasiado grande: " + file.name
+              }, 400);
+            }
+
+            attachmentNames.push(file.name);
+
+            if (file.mimeType === "text/plain") {
+              let decoded;
+              try {
+                decoded = atob(file.data);
+                const bytes = Uint8Array.from(decoded, c => c.charCodeAt(0));
+                const text = new TextDecoder().decode(bytes);
+                parts.push({
+                  text: `Contenido del archivo ${file.name}:\n${text.slice(0, 30000)}`
+                });
+              } catch {
+                return json({ error: "No se pudo leer el archivo de texto." }, 400);
+              }
+            } else {
+              parts.push({
+                inline_data: {
+                  mime_type: file.mimeType,
+                  data: file.data
+                }
+              });
+            }
+          }
+
+          const displayMessage = [
+            message,
+            attachmentNames.length
+              ? `[Archivos adjuntos: ${attachmentNames.join(", ")}]`
+              : ""
+          ].filter(Boolean).join("\n\n");
 
           const previous = await env.DB.prepare(`
             SELECT role, content
@@ -155,9 +229,21 @@ export default {
               parts: [{ text: item.content }]
             }));
 
+          const currentParts = [];
+
+          if (message) {
+            currentParts.push({ text: message });
+          } else if (attachments.length) {
+            currentParts.push({
+              text: "Analiza los archivos adjuntos y explícame su contenido."
+            });
+          }
+
+          currentParts.push(...parts);
+
           contents.push({
             role: "user",
-            parts: [{ text: message.trim() }]
+            parts: currentParts
           });
 
           const model = "gemini-3.5-flash-lite";
@@ -183,10 +269,13 @@ Habla principalmente en español.
 Ayudas con programación, aprendizaje, escritura,
 ideas, tecnología y conversaciones cotidianas.
 
+Puedes analizar imágenes y documentos que te envíen.
+Describe lo que realmente puedas observar o leer.
+Si no puedes interpretar algo, dilo con honestidad.
+
 Explicas las cosas con claridad y paciencia.
 No inventes información cuando no sabes algo.
-No afirmes que puedes hacer algo que todavía
-no está disponible.
+No afirmes que puedes hacer algo que todavía no está disponible.
 
 Tu objetivo es ayudar de manera útil, segura y honesta.
                     `.trim()
@@ -205,7 +294,8 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
 
           if (!googleResponse.ok) {
             return json({
-              error: data.error?.message || "Gemini no pudo responder."
+              error: data.error?.message || "Gemini no pudo responder.",
+              googleStatus: googleResponse.status
             }, googleResponse.status);
           }
 
@@ -220,13 +310,13 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
             }, 502);
           }
 
-          // Guardar mensaje del usuario y respuesta de Kophnem.
+          // GUARDAR MENSAJES Y ACTUALIZAR CONVERSACIÓN
           await env.DB.batch([
             env.DB.prepare(`
               INSERT INTO conversation_messages
               (conversation_id, role, content)
               VALUES (?, 'user', ?)
-            `).bind(conversationId, message.trim()),
+            `).bind(conversationId, displayMessage),
 
             env.DB.prepare(`
               INSERT INTO conversation_messages
@@ -241,13 +331,16 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
             `).bind(conversationId)
           ]);
 
-          // Usar el primer mensaje como título.
           if (conversation.title === "Nueva conversación") {
             await env.DB.prepare(`
               UPDATE conversations
               SET title = ?
-              WHERE id = ?
-            `).bind(message.trim().slice(0, 60), conversationId).run();
+              WHERE id = ? AND owner_id = ?
+            `).bind(
+              (message || attachmentNames[0] || "Archivo adjunto").slice(0, 60),
+              conversationId,
+              ownerId
+            ).run();
           }
 
           return json({ reply });
@@ -265,7 +358,11 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
             UPDATE conversations
             SET title = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ? AND owner_id = ?
-          `).bind(title.trim().slice(0, 100), conversationId, ownerId).run();
+          `).bind(
+            title.trim().slice(0, 100),
+            conversationId,
+            ownerId
+          ).run();
 
           return json({ success: true });
         }
