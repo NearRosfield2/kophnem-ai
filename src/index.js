@@ -1,3 +1,4 @@
+
 export default {
   async fetch(request, env) {
     const cors = {
@@ -13,14 +14,18 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      return Response.json({
-        status: "online",
-        name: "Kophnem AI"
-      }, { headers: cors });
+      return Response.json(
+        { name: "Kophnem AI", status: "online" },
+        { headers: cors }
+      );
     }
 
     if (url.pathname === "/api/chat" && request.method === "POST") {
       try {
+        if (!env.GEMINI_API_KEY) {
+          throw new Error("Falta configurar GEMINI_API_KEY en Cloudflare.");
+        }
+
         const { message } = await request.json();
 
         if (!message || typeof message !== "string") {
@@ -30,37 +35,55 @@ export default {
           );
         }
 
-        const result = await env.AI.run(
-          "@cf/meta/llama-3.1-8b-instruct",
+        const response = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
           {
-            messages: [
-              {
-                role: "system",
-                content: "Eres Kophnem AI, una inteligencia artificial amable, inteligente, paciente y honesta. Responde en español cuando el usuario escriba en español."
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY
+            },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{
+                  text: "Eres Kophnem AI, una inteligencia artificial amable, inteligente, paciente, creativa y honesta. Responde en español cuando el usuario hable español. Ayuda con programación, aprendizaje y creatividad. Sé cálida y cariñosa de manera ocasional, sin exagerar."
+                }]
               },
-              {
+              contents: [{
                 role: "user",
-                content: message
-              }
-            ]
+                parts: [{ text: message }]
+              }]
+            })
           }
         );
 
-        return Response.json({
-          reply: result.response || "No pude generar una respuesta."
-        }, { headers: cors });
+        const data = await response.json();
+
+        if (!response.ok) {
+          return Response.json(
+            { error: data.error?.message || "Gemini no pudo responder." },
+            { status: response.status, headers: cors }
+          );
+        }
+
+        const reply =
+          data.candidates?.[0]?.content?.parts
+            ?.map(part => part.text || "")
+            .join("") || "No pude generar una respuesta.";
+
+        return Response.json({ reply }, { headers: cors });
 
       } catch (error) {
         return Response.json(
-          { error: "No pude procesar tu mensaje." },
+          { error: error.message || "No pude procesar tu mensaje." },
           { status: 500, headers: cors }
         );
       }
     }
 
-    return Response.json({
-      name: "Kophnem AI",
-      status: "online"
-    }, { headers: cors });
+    return Response.json(
+      { name: "Kophnem AI", status: "online" },
+      { headers: cors }
+    );
   }
 };
