@@ -1,9 +1,8 @@
-
 export default {
   async fetch(request, env) {
     const cors = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
@@ -21,22 +20,56 @@ export default {
     }
 
     const url = new URL(request.url);
+    const path = url.pathname;
 
-    if (url.pathname === "/api/health") {
-      return json({ nombre: "Kophnem AI", estado: "en línea" });
+    if (path === "/api/health") {
+      return json({ name: "Kophnem AI", status: "online" });
     }
 
     if (!env.DB) {
-      return json({ error: "La base de datos DB no está conectada." }, 500);
+      return json({ error: "La base de datos D1 no está conectada." }, 500);
     }
 
+    if (!env.GEMINI_API_KEY) {
+      return json({ error: "Falta configurar GEMINI_API_KEY." }, 500);
+    }
+
+    const validOwner = value =>
+      typeof value === "string" &&
+      /^[a-zA-Z0-9_-]{8,100}$/.test(value);
+
     try {
+      // CREAR CONVERSACIÓN
+      if (path === "/api/conversations" && request.method === "POST") {
+        const body = await request.json();
+        const ownerId = body.ownerId;
+
+        if (!validOwner(ownerId)) {
+          return json({ error: "Identificador no válido." }, 400);
+        }
+
+        const id = crypto.randomUUID();
+        const title =
+          typeof body.title === "string" && body.title.trim()
+            ? body.title.trim().slice(0, 100)
+            : "Nueva conversación";
+
+        await env.DB.prepare(`
+          INSERT INTO conversations (id, owner_id, title)
+          VALUES (?, ?, ?)
+        `).bind(id, ownerId, title).run();
+
+        return json({
+          conversation: { id, title }
+        }, 201);
+      }
+
       // LISTAR CONVERSACIONES
-      if (url.pathname === "/api/conversations" && request.method === "GET") {
+      if (path === "/api/conversations" && request.method === "GET") {
         const ownerId = url.searchParams.get("ownerId");
 
-        if (!ownerId) {
-          return json({ error: "Falta ownerId." }, 400);
+        if (!validOwner(ownerId)) {
+          return json({ error: "Identificador no válido." }, 400);
         }
 
         const result = await env.DB.prepare(`
@@ -49,146 +82,98 @@ export default {
         return json({ conversations: result.results || [] });
       }
 
-      // LEER UNA CONVERSACIÓN Y SUS MENSAJES
-      if (url.pathname.startsWith("/api/conversations/") &&
-          request.method === "GET") {
-        const id = url.pathname.split("/").pop();
-        const ownerId = url.searchParams.get("ownerId");
+      // OPERACIONES SOBRE UNA CONVERSACIÓN
+      const match = path.match(/^\/api\/conversations\/([^/]+)(?:\/messages)?$/);
 
-        if (!ownerId || !id) {
-          return json({ error: "Faltan datos de la conversación." }, 400);
+      if (match) {
+        const conversationId = match[1];
+        const isMessages = path.endsWith("/messages");
+
+        let body = {};
+        if (request.method === "POST" || request.method === "PATCH") {
+          body = await request.json();
+        }
+
+        const ownerId =
+          body.ownerId || url.searchParams.get("ownerId");
+
+        if (!validOwner(ownerId)) {
+          return json({ error: "Identificador no válido." }, 400);
         }
 
         const conversation = await env.DB.prepare(`
-          SELECT id, title, created_at, updated_at
+          SELECT id, title
           FROM conversations
           WHERE id = ? AND owner_id = ?
-        `).bind(id, ownerId).first();
+        `).bind(conversationId, ownerId).first();
 
         if (!conversation) {
           return json({ error: "Conversación no encontrada." }, 404);
         }
 
-        const result = await env.DB.prepare(`
-          SELECT role, content, created_at
-          FROM conversation_messages
-          WHERE conversation_id = ?
-          ORDER BY id ASC
-        `).bind(id).all();
+        // LEER MENSAJES
+        if (isMessages && request.method === "GET") {
+          const result = await env.DB.prepare(`
+            SELECT id, role, content, created_at
+            FROM conversation_messages
+            WHERE conversation_id = ?
+            ORDER BY id ASC
+          `).bind(conversationId).all();
 
-        return json({
-          conversation,
-          messages: result.results || []
-        });
-      }
-
-      // ELIMINAR UNA CONVERSACIÓN
-      if (url.pathname.startsWith("/api/conversations/") &&
-          request.method === "DELETE") {
-        const id = url.pathname.split("/").pop();
-        const body = await request.json();
-        const ownerId = body.ownerId;
-
-        if (!ownerId || !id) {
-          return json({ error: "Faltan datos." }, 400);
+          return json({ messages: result.results || [] });
         }
 
-        const result = await env.DB.prepare(`
-          DELETE FROM conversations
-          WHERE id = ? AND owner_id = ?
-        `).bind(id, ownerId).run();
+        // ENVIAR MENSAJE Y GUARDAR RESPUESTA
+        if (isMessages && request.method === "POST") {
+          const message = body.message;
 
-        return json({ deleted: result.meta.changes > 0 });
-      }
+          if (typeof message !== "string" || !message.trim()) {
+            return json({ error: "Escribe un mensaje." }, 400);
+          }
 
-      // CHAT
-      if (url.pathname !== "/api/chat" || request.method !== "POST") {
-        return json({ error: "Ruta no encontrada." }, 404);
-      }
+          if (message.length > 10000) {
+            return json({ error: "El mensaje es demasiado largo." }, 400);
+          }
 
-      if (!env.GEMINI_API_KEY) {
-        return json({
-          error: "Falta configurar GEMINI_API_KEY en Cloudflare."
-        }, 500);
-      }
+          const previous = await env.DB.prepare(`
+            SELECT role, content
+            FROM conversation_messages
+            WHERE conversation_id = ?
+            ORDER BY id DESC
+            LIMIT 20
+          `).bind(conversationId).all();
 
-      const body = await request.json();
-      const message = body.message;
-      const ownerId = body.ownerId;
-      let conversationId = body.conversationId;
+          const history = (previous.results || []).reverse();
 
-      if (typeof message !== "string" || !message.trim()) {
-        return json({ error: "Escribe un mensaje para Kophnem AI." }, 400);
-      }
+          const contents = history
+            .filter(item =>
+              (item.role === "user" || item.role === "model") &&
+              typeof item.content === "string"
+            )
+            .map(item => ({
+              role: item.role,
+              parts: [{ text: item.content }]
+            }));
 
-      if (message.length > 10000) {
-        return json({ error: "El mensaje es demasiado largo." }, 400);
-      }
+          contents.push({
+            role: "user",
+            parts: [{ text: message.trim() }]
+          });
 
-      if (typeof ownerId !== "string" || !ownerId.trim()) {
-        return json({ error: "Falta el identificador del navegador." }, 400);
-      }
+          const model = "gemini-3.5-flash-lite";
 
-      // CREAR O COMPROBAR CONVERSACIÓN
-      if (!conversationId) {
-        conversationId = crypto.randomUUID();
-
-        await env.DB.prepare(`
-          INSERT INTO conversations (id, owner_id, title)
-          VALUES (?, ?, ?)
-        `).bind(
-          conversationId,
-          ownerId,
-          message.trim().slice(0, 60)
-        ).run();
-
-      } else {
-        const existing = await env.DB.prepare(`
-          SELECT id FROM conversations
-          WHERE id = ? AND owner_id = ?
-        `).bind(conversationId, ownerId).first();
-
-        if (!existing) {
-          return json({ error: "Conversación no encontrada." }, 404);
-        }
-      }
-
-      // RECUPERAR HISTORIAL DESDE D1
-      const saved = await env.DB.prepare(`
-        SELECT role, content
-        FROM conversation_messages
-        WHERE conversation_id = ?
-        ORDER BY id DESC
-        LIMIT 20
-      `).bind(conversationId).all();
-
-      const history = (saved.results || []).reverse();
-
-      const contents = history.map(item => ({
-        role: item.role,
-        parts: [{ text: item.content }]
-      }));
-
-      contents.push({
-        role: "user",
-        parts: [{ text: message.trim() }]
-      });
-
-      // GEMINI
-      const model = "gemini-3.5-flash-lite";
-
-      const googleResponse = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{
-                text: `
+          const googleResponse = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": env.GEMINI_API_KEY
+              },
+              body: JSON.stringify({
+                systemInstruction: {
+                  parts: [{
+                    text: `
 Eres Kophnem AI, una asistente artificial amable,
 inteligente, paciente, creativa y honesta.
 
@@ -204,66 +189,106 @@ No afirmes que puedes hacer algo que todavía
 no está disponible.
 
 Tu objetivo es ayudar de manera útil, segura y honesta.
-                `.trim()
-              }]
-            },
-            contents,
-            generationConfig: {
-              temperature: 0.8,
-              maxOutputTokens: 2048
+                    `.trim()
+                  }]
+                },
+                contents,
+                generationConfig: {
+                  temperature: 0.8,
+                  maxOutputTokens: 2048
+                }
+              })
             }
-          })
+          );
+
+          const data = await googleResponse.json();
+
+          if (!googleResponse.ok) {
+            return json({
+              error: data.error?.message || "Gemini no pudo responder."
+            }, googleResponse.status);
+          }
+
+          const reply = (data.candidates?.[0]?.content?.parts || [])
+            .map(part => part.text || "")
+            .join("")
+            .trim();
+
+          if (!reply) {
+            return json({
+              error: "Gemini no devolvió una respuesta."
+            }, 502);
+          }
+
+          // Guardar mensaje del usuario y respuesta de Kophnem.
+          await env.DB.batch([
+            env.DB.prepare(`
+              INSERT INTO conversation_messages
+              (conversation_id, role, content)
+              VALUES (?, 'user', ?)
+            `).bind(conversationId, message.trim()),
+
+            env.DB.prepare(`
+              INSERT INTO conversation_messages
+              (conversation_id, role, content)
+              VALUES (?, 'model', ?)
+            `).bind(conversationId, reply),
+
+            env.DB.prepare(`
+              UPDATE conversations
+              SET updated_at = CURRENT_TIMESTAMP
+              WHERE id = ?
+            `).bind(conversationId)
+          ]);
+
+          // Usar el primer mensaje como título.
+          if (conversation.title === "Nueva conversación") {
+            await env.DB.prepare(`
+              UPDATE conversations
+              SET title = ?
+              WHERE id = ?
+            `).bind(message.trim().slice(0, 60), conversationId).run();
+          }
+
+          return json({ reply });
         }
-      );
 
-      const data = await googleResponse.json();
+        // CAMBIAR TÍTULO
+        if (request.method === "PATCH") {
+          const title = body.title;
 
-      if (!googleResponse.ok) {
-        return json({
-          error: data.error?.message ||
-            "Gemini no pudo procesar la solicitud.",
-          code: data.error?.status || "GEMINI_ERROR"
-        }, googleResponse.status);
+          if (typeof title !== "string" || !title.trim()) {
+            return json({ error: "Escribe un título válido." }, 400);
+          }
+
+          await env.DB.prepare(`
+            UPDATE conversations
+            SET title = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ? AND owner_id = ?
+          `).bind(title.trim().slice(0, 100), conversationId, ownerId).run();
+
+          return json({ success: true });
+        }
+
+        // ELIMINAR CONVERSACIÓN
+        if (request.method === "DELETE") {
+          await env.DB.batch([
+            env.DB.prepare(`
+              DELETE FROM conversation_messages
+              WHERE conversation_id = ?
+            `).bind(conversationId),
+
+            env.DB.prepare(`
+              DELETE FROM conversations
+              WHERE id = ? AND owner_id = ?
+            `).bind(conversationId, ownerId)
+          ]);
+
+          return json({ success: true });
+        }
       }
 
-      const respuesta = (
-        data.candidates?.[0]?.content?.parts || []
-      )
-        .map(part => part.text || "")
-        .join("")
-        .trim();
-
-      if (!respuesta) {
-        return json({
-          error: "Gemini respondió, pero no devolvió texto."
-        }, 502);
-      }
-
-      // GUARDAR MENSAJE Y RESPUESTA EN D1
-      await env.DB.batch([
-        env.DB.prepare(`
-          INSERT INTO conversation_messages
-          (conversation_id, role, content)
-          VALUES (?, 'user', ?)
-        `).bind(conversationId, message.trim()),
-
-        env.DB.prepare(`
-          INSERT INTO conversation_messages
-          (conversation_id, role, content)
-          VALUES (?, 'model', ?)
-        `).bind(conversationId, respuesta),
-
-        env.DB.prepare(`
-          UPDATE conversations
-          SET updated_at = CURRENT_TIMESTAMP
-          WHERE id = ?
-        `).bind(conversationId)
-      ]);
-
-      return json({
-        reply: respuesta,
-        conversationId
-      });
+      return json({ error: "Ruta no encontrada." }, 404);
 
     } catch (error) {
       return json({
