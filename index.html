@@ -4,19 +4,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0917">
+<meta name="theme-color" content="#0b0717">
 <title>Kophnem AI</title>
 
 <style>
 :root {
   color-scheme: dark;
-  --bg: #0b0917;
-  --panel: #141126;
+  --bg: #0b0717;
+  --panel: #141026;
   --panel2: #1b1732;
-  --line: #30284f;
+  --line: #38284f;
   --text: #f7f4ff;
   --muted: #a79fbd;
-  --purple: #b85cf6;
+  --purple: #8b5cf6;
   --purple2: #7041d9;
   --green: #50d6a8;
 }
@@ -25,12 +25,14 @@
 
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 50% -15%, #35215f, transparent 45%), var(--bg);
+  background:
+    radial-gradient(ellipse at 50% -15%, #35215f, transparent 45%),
+    var(--bg);
   color: var(--text);
   font-family: Arial, sans-serif;
 }
 
-button, textarea { font: inherit; }
+button, textarea, input { font: inherit; }
 button { cursor: pointer; }
 
 .app {
@@ -58,25 +60,21 @@ button { cursor: pointer; }
   padding-bottom: 18px;
 }
 
-.fox img {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
+.logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
   border-radius: 12px;
-  display: block;
 }
 
 .brand strong { display: block; }
-.brand small {
-  color: var(--muted);
-  font-size: 12px;
-}
+.brand small { color: var(--muted); }
 
 .new {
   border: 1px solid #5c45a0;
   background: #21183d;
   color: white;
-  padding: 12px;
+  padding: 13px;
   border-radius: 12px;
   text-align: left;
 }
@@ -125,13 +123,13 @@ button { cursor: pointer; }
 .delete {
   border: 0;
   background: transparent;
-  color: #a79fbd;
+  color: var(--muted);
   padding: 4px;
 }
 
 .sidefoot {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   padding: 10px;
 }
@@ -159,9 +157,14 @@ main {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
-.top strong { font-size: 17px; }
+.top strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .status {
   color: var(--green);
@@ -191,9 +194,15 @@ main {
   padding: 25px 10px;
 }
 
-.mark { font-size: 48px; margin-bottom: 10px; }
+.mark {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
 
-.welcome h2 { font-size: 24px; margin: 8px; }
+.welcome h2 {
+  font-size: 24px;
+  margin: 8px;
+}
 
 .welcome p {
   color: var(--muted);
@@ -227,6 +236,15 @@ main {
   border: 1px solid var(--line);
 }
 
+.msg img {
+  display: block;
+  max-width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+
 .composer {
   border: 1px solid #514078;
   background: var(--panel);
@@ -249,6 +267,38 @@ textarea {
 
 textarea::placeholder { color: #89829e; }
 
+.file-info {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 8px;
+}
+
+.file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px 8px;
+}
+
+.file-chip {
+  background: #28203e;
+  border: 1px solid var(--line);
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.file-chip button {
+  background: transparent;
+  color: #ff9ba8;
+  border: 0;
+}
+
 .composer-bottom {
   display: flex;
   justify-content: space-between;
@@ -257,20 +307,18 @@ textarea::placeholder { color: #89829e; }
   flex-wrap: wrap;
 }
 
-.composer-actions {
+.tools {
   display: flex;
-  align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.hint { color: var(--muted); font-size: 12px; }
-
-.attach {
-  background: #29213f;
+.tool {
+  background: #28203e;
   color: white;
-  border: 1px solid #59477e;
+  border: 1px solid #514078;
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 11px 13px;
 }
 
 .send {
@@ -282,52 +330,22 @@ textarea::placeholder { color: #89829e; }
   font-weight: bold;
 }
 
-.send:disabled {
+button:disabled {
   opacity: .5;
   cursor: not-allowed;
-}
-
-.attachments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0;
-}
-
-.file-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #29213f;
-  border: 1px solid #59477e;
-  padding: 8px 10px;
-  border-radius: 10px;
-  font-size: 12px;
-  max-width: 100%;
-}
-
-.file-chip span {
-  overflow-wrap: anywhere;
-}
-
-.file-chip button {
-  border: 0;
-  background: transparent;
-  color: #ff9eae;
-  padding: 2px 5px;
 }
 
 .disclaimer {
   text-align: center;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.5;
-  padding: 12px 0;
+  padding: 10px 0 18px;
 }
 
 .overlay { display: none; }
 
-@media (max-width: 700px) {
+@media(max-width:700px) {
   .side {
     display: none;
     position: fixed;
@@ -341,111 +359,112 @@ textarea::placeholder { color: #89829e; }
 
   .side.open { display: flex; }
 
-  .menu { display: block; }
-
   main { padding: 0 14px; }
-
+  .menu { display: block; }
   .msg { max-width: 94%; }
-
-  .welcome { padding: 15px 5px; }
-
   .welcome h2 { font-size: 21px; }
 
   .overlay.show {
     display: block;
     position: fixed;
-    z-index: 9;
     inset: 0;
     background: #0009;
+    z-index: 9;
   }
 
-  .hint { width: 100%; }
+  .composer-bottom { align-items: stretch; }
+  .tools { width: 100%; }
+  .send { width: 100%; }
 }
 </style>
 </head>
 
 <body>
+
 <div class="overlay" id="overlay"></div>
 
 <div class="app">
-  <aside class="side" id="sidebar">
-    <div class="brand">
-      <div class="fox">
-        <img
-          src="Screenshot_20261223_100328_com_whatsapp_MediaComposerActivity.jpg"
-          alt="Logo de Kophnem AI">
-      </div>
-      <div>
-        <strong>Kophnem AI</strong>
-        <small>Tu asistente inteligente</small>
-      </div>
+
+<aside class="side" id="sidebar">
+  <div class="brand">
+    <img class="logo"
+      src="./Screenshot_20261223_100328_com_whatsapp_MediaComposerActivity.jpg"
+      alt="Logo Kophnem AI">
+    <div>
+      <strong>Kophnem AI</strong>
+      <small>Tu asistente inteligente</small>
+    </div>
+  </div>
+
+  <button class="new" id="newchat">＋ Nueva conversación</button>
+
+  <div class="side-label">HISTORIAL</div>
+  <div class="history" id="history">
+    <div class="sidefoot">Cargando conversaciones...</div>
+  </div>
+
+  <div class="sidefoot">
+    Kophnem AI · Tu espacio de conversación.<br>
+    Las conversaciones se guardan en Cloudflare.
+  </div>
+</aside>
+
+<main>
+  <header class="top">
+    <div class="top-left">
+      <button class="menu" id="menu">☰</button>
+      <strong id="chatTitle">Nueva conversación</strong>
+    </div>
+    <div class="status">● Interfaz lista</div>
+  </header>
+
+  <section class="chat">
+    <div class="welcome" id="welcome">
+      <div class="mark">🦊</div>
+      <h2>Hola, soy <span style="color:#b69aff">Kophnem AI</span></h2>
+      <p>
+        Estoy aquí para ayudarte a pensar, aprender,<br>
+        programar y crear. ¡Cuéntame qué necesitas!
+      </p>
     </div>
 
-    <button class="new" id="newchat">＋ Nueva conversación</button>
+    <div class="messages" id="messages" aria-live="polite"></div>
+  </section>
 
-    <div class="side-label">HISTORIAL</div>
-    <div class="history" id="history">
-      <div class="empty">Cargando conversaciones...</div>
+  <section class="composer">
+    <textarea
+      id="prompt"
+      placeholder="Escribe tu mensaje a Kophnem AI..."
+    ></textarea>
+
+    <div class="file-info">
+      Puedes adjuntar imágenes, PDF o TXT. Máximo 3 archivos de hasta 3 MB cada uno.
     </div>
 
-    <div class="sidefoot">
-      Kophnem AI · Tu espacio de conversación.<br>
-      Las conversaciones se guardan en Cloudflare.
+    <div class="file-list" id="fileList"></div>
+
+    <div class="composer-bottom">
+      <div class="tools">
+        <button class="tool" id="attach">📎 Adjuntar</button>
+        <button class="tool" id="createImage">🎨 Crear imagen</button>
+        <input
+          type="file"
+          id="fileInput"
+          accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"
+          multiple
+          hidden
+        >
+      </div>
+
+      <button class="send" id="send">Enviar ➤</button>
     </div>
-  </aside>
+  </section>
 
-  <main>
-    <header class="top">
-      <div class="top-left">
-        <button class="menu" id="menu">☰</button>
-        <strong id="chatTitle">Nueva conversación</strong>
-      </div>
-      <div class="status">● Interfaz lista</div>
-    </header>
-
-    <section class="chat">
-      <div class="welcome" id="welcome">
-        <div class="mark">🦊</div>
-        <h2>Hola, soy <span style="color:#b69aff">Kophnem AI</span></h2>
-        <p>
-          Estoy aquí para ayudarte a pensar, aprender,<br>
-          programar y crear. ¡Cuéntame qué necesitas!
-        </p>
-      </div>
-
-      <div class="messages" id="messages" aria-live="polite"></div>
-    </section>
-
-    <section class="composer">
-      <textarea
-        id="prompt"
-        placeholder="Escribe tu mensaje a Kophnem AI..."></textarea>
-
-      <input
-        id="fileInput"
-        type="file"
-        accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"
-        multiple
-        hidden>
-
-      <div class="attachments" id="attachments"></div>
-
-      <div class="composer-bottom">
-        <span class="hint">Puedes adjuntar imágenes, PDF o TXT.</span>
-        <div class="composer-actions">
-          <button class="attach" id="attachButton" type="button">
-            ＋ Adjuntar
-          </button>
-          <button class="send" id="send" type="button">Enviar ➤</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="disclaimer">
-      Kophnem AI funciona mediante Gemini y Cloudflare.<br>
-      No introduzcas contraseñas ni información confidencial.
-    </div>
-  </main>
+  <div class="disclaimer">
+    Kophnem AI funciona mediante Gemini y Cloudflare.<br>
+    No introduzcas contraseñas ni información confidencial.
+  </div>
+</main>
 </div>
 
 <script>
@@ -457,10 +476,10 @@ const welcome = document.getElementById("welcome");
 const historyBox = document.getElementById("history");
 const titleBox = document.getElementById("chatTitle");
 const sendButton = document.getElementById("send");
+const fileInput = document.getElementById("fileInput");
+const fileList = document.getElementById("fileList");
 const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
-const fileInput = document.getElementById("fileInput");
-const attachmentsBox = document.getElementById("attachments");
 
 let ownerId = localStorage.getItem("kophnem_owner");
 
@@ -482,12 +501,7 @@ async function api(path, options = {}) {
     }
   });
 
-  let data;
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error("El servidor devolvió una respuesta no válida.");
-  }
+  const data = await response.json();
 
   if (!response.ok) {
     throw new Error(data.error || "No se pudo completar la solicitud.");
@@ -508,12 +522,22 @@ document.getElementById("menu").onclick = () => {
 
 overlay.onclick = closeSidebar;
 
-function addMessage(role, text) {
+function addMessage(role, text, imageUrl = null) {
   welcome.style.display = "none";
 
   const element = document.createElement("div");
   element.className = "msg " + role;
-  element.textContent = text;
+
+  const content = document.createElement("div");
+  content.textContent = text || "";
+  element.appendChild(content);
+
+  if (imageUrl) {
+    const image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = "Imagen generada por Kophnem AI";
+    element.appendChild(image);
+  }
 
   messagesBox.appendChild(element);
   element.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -522,10 +546,6 @@ function addMessage(role, text) {
 function clearChat() {
   messagesBox.innerHTML = "";
   welcome.style.display = "block";
-}
-
-function showError(message) {
-  addMessage("model", "No pude completar la solicitud: " + message);
 }
 
 async function loadConversations() {
@@ -538,7 +558,7 @@ async function loadConversations() {
 
     if (!data.conversations.length) {
       historyBox.innerHTML =
-        '<div class="empty">Todavía no hay conversaciones.</div>';
+        '<div class="sidefoot">Todavía no hay conversaciones.</div>';
       return;
     }
 
@@ -591,8 +611,7 @@ async function loadConversations() {
       historyBox.appendChild(item);
     });
   } catch (error) {
-    historyBox.innerHTML =
-      '<div class="empty">No se pudo cargar el historial.</div>';
+    historyBox.textContent = "No se pudo cargar el historial.";
     console.error(error);
   }
 }
@@ -610,6 +629,7 @@ async function createConversation() {
   titleBox.textContent = data.conversation.title;
 
   await loadConversations();
+
   return currentConversation;
 }
 
@@ -633,7 +653,7 @@ async function openConversation(id) {
       ? selected.title
       : "Conversación";
 
-    (data.messages || []).forEach(message => {
+    data.messages.forEach(message => {
       addMessage(
         message.role === "user" ? "user" : "model",
         message.content
@@ -647,8 +667,8 @@ async function openConversation(id) {
   }
 }
 
-function renderSelectedFiles() {
-  attachmentsBox.innerHTML = "";
+function updateFileList() {
+  fileList.innerHTML = "";
 
   selectedFiles.forEach((file, index) => {
     const chip = document.createElement("div");
@@ -658,55 +678,56 @@ function renderSelectedFiles() {
     name.textContent = file.name;
 
     const remove = document.createElement("button");
-    remove.type = "button";
     remove.textContent = "×";
     remove.title = "Quitar archivo";
 
     remove.onclick = () => {
       selectedFiles.splice(index, 1);
-      renderSelectedFiles();
+      updateFileList();
     };
 
     chip.appendChild(name);
     chip.appendChild(remove);
-    attachmentsBox.appendChild(chip);
+    fileList.appendChild(chip);
   });
 }
 
-document.getElementById("attachButton").onclick = () => {
+document.getElementById("attach").onclick = () => {
   fileInput.click();
 };
 
 fileInput.onchange = () => {
-  const allowed = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "application/pdf",
-    "text/plain"
-  ];
+  const incoming = Array.from(fileInput.files || []);
 
-  for (const file of Array.from(fileInput.files || [])) {
-    if (!allowed.includes(file.type)) {
-      alert("Formato no compatible: " + file.name);
-      continue;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Cada archivo debe pesar como máximo 5 MB: " + file.name);
-      continue;
-    }
-
+  for (const file of incoming) {
     if (selectedFiles.length >= 3) {
-      alert("Puedes adjuntar hasta 3 archivos por mensaje.");
+      alert("Puedes adjuntar hasta 3 archivos.");
       break;
+    }
+
+    const allowed = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf",
+      "text/plain"
+    ];
+
+    if (!allowed.includes(file.type)) {
+      alert("Tipo no permitido: " + file.name);
+      continue;
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      alert("El archivo supera los 3 MB: " + file.name);
+      continue;
     }
 
     selectedFiles.push(file);
   }
 
   fileInput.value = "";
-  renderSelectedFiles();
+  updateFileList();
 };
 
 function fileToBase64(file) {
@@ -715,23 +736,10 @@ function fileToBase64(file) {
 
     reader.onload = () => {
       const result = String(reader.result);
-      const comma = result.indexOf(",");
-
-      if (comma < 0) {
-        reject(new Error("No se pudo leer " + file.name));
-        return;
-      }
-
-      resolve({
-        name: file.name,
-        mimeType: file.type,
-        data: result.slice(comma + 1)
-      });
+      resolve(result.split(",")[1]);
     };
 
-    reader.onerror = () => {
-      reject(new Error("No se pudo leer " + file.name));
-    };
+    reader.onerror = () => reject(new Error("No se pudo leer " + file.name));
 
     reader.readAsDataURL(file);
   });
@@ -740,26 +748,23 @@ function fileToBase64(file) {
 async function sendMessage() {
   const message = promptBox.value.trim();
 
-  if ((!message && selectedFiles.length === 0) || busy) return;
+  if ((!message && !selectedFiles.length) || busy) return;
 
   busy = true;
   sendButton.disabled = true;
 
-  const filesForSending = [...selectedFiles];
+  const files = [...selectedFiles];
 
   promptBox.value = "";
   selectedFiles = [];
-  renderSelectedFiles();
+  updateFileList();
 
-  const displayText = [
-    message,
-    filesForSending.length
-      ? "[Archivos adjuntos: " +
-        filesForSending.map(file => file.name).join(", ") + "]"
-      : ""
-  ].filter(Boolean).join("\n\n");
+  const attachmentNames = files.length
+    ? "\n\n[Archivos adjuntos:\n" +
+      files.map(file => file.name).join("\n") + "]"
+    : "";
 
-  addMessage("user", displayText);
+  addMessage("user", message + attachmentNames);
 
   try {
     if (!currentConversation) {
@@ -768,8 +773,12 @@ async function sendMessage() {
 
     const attachments = [];
 
-    for (const file of filesForSending) {
-      attachments.push(await fileToBase64(file));
+    for (const file of files) {
+      attachments.push({
+        name: file.name,
+        mimeType: file.type,
+        data: await fileToBase64(file)
+      });
     }
 
     const data = await api(
@@ -785,7 +794,6 @@ async function sendMessage() {
     );
 
     addMessage("model", data.reply);
-
     await loadConversations();
 
     const conversations = await api(
@@ -796,12 +804,10 @@ async function sendMessage() {
       item => item.id === currentConversation
     );
 
-    if (selected) {
-      titleBox.textContent = selected.title;
-    }
+    if (selected) titleBox.textContent = selected.title;
 
   } catch (error) {
-    showError(error.message);
+    addMessage("model", "No pude completar la solicitud: " + error.message);
   } finally {
     busy = false;
     sendButton.disabled = false;
@@ -818,18 +824,60 @@ promptBox.addEventListener("keydown", event => {
   }
 });
 
+document.getElementById("createImage").onclick = async () => {
+  const description = promptBox.value.trim();
+
+  if (!description) {
+    alert("Primero escribe cómo quieres que sea tu imagen.");
+    promptBox.focus();
+    return;
+  }
+
+  if (busy) return;
+
+  busy = true;
+  sendButton.disabled = true;
+  document.getElementById("createImage").disabled = true;
+
+  promptBox.value = "";
+
+  addMessage("user", "🎨 Crear imagen:\n" + description);
+
+  try {
+    const data = await api("/api/generate-image", {
+      method: "POST",
+      body: JSON.stringify({ prompt: description })
+    });
+
+    addMessage(
+      "model",
+      "¡Aquí tienes tu imagen! 💜",
+      data.image
+    );
+
+  } catch (error) {
+    addMessage("model", "No pude generar la imagen: " + error.message);
+  } finally {
+    busy = false;
+    sendButton.disabled = false;
+    document.getElementById("createImage").disabled = false;
+    promptBox.focus();
+  }
+};
+
 document.getElementById("newchat").onclick = () => {
   currentConversation = null;
   clearChat();
-  selectedFiles = [];
-  renderSelectedFiles();
   titleBox.textContent = "Nueva conversación";
+  selectedFiles = [];
+  updateFileList();
   closeSidebar();
-  loadConversations();
   promptBox.focus();
+  loadConversations();
 };
 
 loadConversations();
 </script>
+
 </body>
 </html>
