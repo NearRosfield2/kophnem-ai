@@ -1,4 +1,3 @@
-
 export default {
   async fetch(request, env) {
     const cors = {
@@ -7,17 +6,21 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
-    const json = (data, status = 200) =>
-      new Response(JSON.stringify(data), {
+    const json = (data, status = 200) => {
+      return new Response(JSON.stringify(data), {
         status,
         headers: {
           ...cors,
           "Content-Type": "application/json; charset=utf-8"
         }
       });
+    };
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: cors });
+      return new Response(null, {
+        status: 204,
+        headers: cors
+      });
     }
 
     const url = new URL(request.url);
@@ -25,7 +28,7 @@ export default {
     if (url.pathname === "/api/health") {
       return json({
         nombre: "Kophnem AI",
-        estado: "en linea"
+        estado: "en línea"
       });
     }
 
@@ -44,14 +47,18 @@ export default {
       const message = body.message;
 
       if (typeof message !== "string" || !message.trim()) {
-        return json({ error: "Escribe un mensaje para Kophnem AI." }, 400);
+        return json({
+          error: "Escribe un mensaje para Kophnem AI."
+        }, 400);
       }
 
       if (message.length > 10000) {
-        return json({ error: "El mensaje es demasiado largo." }, 400);
+        return json({
+          error: "El mensaje es demasiado largo."
+        }, 400);
       }
 
-      // Recibir y validar el historial anterior.
+      // Recuperar los últimos mensajes de la conversación.
       const history = Array.isArray(body.history)
         ? body.history.slice(-20)
         : [];
@@ -67,7 +74,9 @@ export default {
         ) {
           contents.push({
             role: item.role,
-            parts: [{ text: item.text.slice(0, 10000) }]
+            parts: [{
+              text: item.text.slice(0, 10000)
+            }]
           });
         }
       }
@@ -75,7 +84,9 @@ export default {
       // Agregar el mensaje actual.
       contents.push({
         role: "user",
-        parts: [{ text: message.trim() }]
+        parts: [{
+          text: message.trim()
+        }]
       });
 
       const model = "gemini-3.5-flash-lite";
@@ -89,7 +100,7 @@ export default {
             "x-goog-api-key": env.GEMINI_API_KEY
           },
           body: JSON.stringify({
-            system_instruction: {
+            systemInstruction: {
               parts: [{
                 text: `
 Eres Kophnem AI, una asistente artificial amable,
@@ -103,7 +114,8 @@ ideas, tecnología y conversaciones cotidianas.
 
 Explicas las cosas con claridad y paciencia.
 No inventes información cuando no sabes algo.
-No afirmes que puedes hacer algo que todavía no está disponible.
+No afirmes que puedes hacer algo que todavía
+no está disponible.
 
 Tu objetivo es ayudar de manera útil, segura y honesta.
                 `.trim()
@@ -122,12 +134,16 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
 
       if (!googleResponse.ok) {
         return json({
-          error: data.error?.message || "Gemini no pudo procesar la solicitud.",
-          codigo: data.error?.status || "GEMINI_ERROR"
+          error:
+            data.error?.message ||
+            "Gemini no pudo procesar la solicitud.",
+          code: data.error?.status || "GEMINI_ERROR"
         }, googleResponse.status);
       }
 
-      const respuesta = (data.candidates?.[0]?.content?.parts || [])
+      const respuesta = (
+        data.candidates?.[0]?.content?.parts || []
+      )
         .map(part => part.text || "")
         .join("")
         .trim();
@@ -138,7 +154,10 @@ Tu objetivo es ayudar de manera útil, segura y honesta.
         }, 502);
       }
 
-      return json({ respuesta });
+      // IMPORTANTE: la página web espera la propiedad "reply".
+      return json({
+        reply: respuesta
+      });
 
     } catch (error) {
       return json({
