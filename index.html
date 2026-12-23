@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,246 +10,356 @@
 <style>
 :root {
   color-scheme: dark;
-  --bg:#0b0917;
-  --panel:#141126;
-  --panel2:#1b1732;
-  --line:#30284f;
-  --text:#f7f4ff;
-  --muted:#a79fbd;
-  --purple:#8b5cf6;
-  --purple2:#7041d9;
-  --green:#50d6a8;
+  --bg: #0b0917;
+  --panel: #141126;
+  --panel2: #1b1732;
+  --line: #30284f;
+  --text: #f7f4ff;
+  --muted: #a79fbd;
+  --purple: #b85cf6;
+  --purple2: #7041d9;
+  --green: #50d6a8;
 }
-* { box-sizing:border-box; }
+
+* { box-sizing: border-box; }
+
 body {
-  margin:0;
-  background:radial-gradient(ellipse at 50% -15%,#35215f,transparent 45%),var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% -15%, #35215f, transparent 45%), var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
 }
-button,textarea { font:inherit; }
-button { cursor:pointer; }
+
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+
 .app {
-  display:flex;
-  min-height:100vh;
+  display: flex;
+  min-height: 100vh;
 }
+
 .side {
-  width:270px;
-  flex-shrink:0;
-  background:#100d20;
-  border-right:1px solid var(--line);
-  padding:18px 14px;
-  display:flex;
-  flex-direction:column;
-  gap:14px;
+  width: 270px;
+  flex-shrink: 0;
+  background: #100d20;
+  border-right: 1px solid var(--line);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
+
 .brand {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:8px;
-  border-bottom:1px solid var(--line);
-  padding-bottom:18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
 }
-.fox { font-size:30px; }
-.brand strong { display:block; }
-.brand small { color:var(--muted); font-size:12px; }
+
+.fox img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.brand strong { display: block; }
+.brand small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .new {
-  border:1px solid #5c45a0;
-  background:#21183d;
-  color:white;
-  padding:12px;
-  border-radius:12px;
-  text-align:left;
+  border: 1px solid #5c45a0;
+  background: #21183d;
+  color: white;
+  padding: 12px;
+  border-radius: 12px;
+  text-align: left;
 }
+
 .side-label {
-  color:var(--muted);
-  font-size:11px;
-  letter-spacing:1px;
-  margin-top:8px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-top: 8px;
 }
+
 .history {
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-  overflow-y:auto;
-  flex:1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  flex: 1;
 }
+
 .history-item {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  width:100%;
-  text-align:left;
-  color:#ddd6ef;
-  background:transparent;
-  border:1px solid transparent;
-  border-radius:9px;
-  padding:10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  color: #ddd6ef;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 10px;
 }
-.history-item.active,.history-item:hover {
-  background:#211b39;
-  border-color:var(--line);
+
+.history-item.active,
+.history-item:hover {
+  background: #211b39;
+  border-color: var(--line);
 }
+
 .history-title {
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
-  flex:1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 1;
 }
+
 .delete {
-  border:0;
-  background:transparent;
-  color:#a79fbd;
-  padding:4px;
+  border: 0;
+  background: transparent;
+  color: #a79fbd;
+  padding: 4px;
 }
+
 .sidefoot {
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.5;
-  padding:10px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 10px;
 }
+
 main {
-  width:min(900px,100%);
-  margin:0 auto;
-  flex:1;
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  padding:0 22px 20px;
+  width: min(900px, 100%);
+  margin: 0 auto;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 22px;
 }
+
 .top {
-  height:68px;
-  border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
+  height: 68px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.top-left { display:flex;align-items:center;gap:12px; }
-.top strong { font-size:17px; }
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.top strong { font-size: 17px; }
+
 .status {
-  color:var(--green);
-  font-size:13px;
-  white-space:nowrap;
+  color: var(--green);
+  font-size: 13px;
+  white-space: nowrap;
 }
+
 .menu {
-  display:none;
-  border:1px solid var(--line);
-  background:var(--panel);
-  color:white;
-  border-radius:9px;
-  padding:9px 12px;
+  display: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: white;
+  border-radius: 9px;
+  padding: 9px 12px;
 }
+
 .chat {
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-  padding:25px 0 18px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 25px 0 18px;
 }
+
 .welcome {
-  text-align:center;
-  padding:25px 10px;
+  text-align: center;
+  padding: 25px 10px;
 }
-.mark { font-size:48px;margin-bottom:10px; }
-.welcome h2 { font-size:24px;margin:8px; }
-.welcome p { color:var(--muted);line-height:1.6; }
+
+.mark { font-size: 48px; margin-bottom: 10px; }
+
+.welcome h2 { font-size: 24px; margin: 8px; }
+
+.welcome p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
 .messages {
-  display:flex;
-  flex-direction:column;
-  gap:14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
+
 .msg {
-  max-width:85%;
-  padding:15px 17px;
-  border-radius:16px;
-  line-height:1.6;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+  max-width: 85%;
+  padding: 15px 17px;
+  border-radius: 16px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
+
 .msg.user {
-  align-self:flex-end;
-  background:#35245f;
-  border:1px solid #6549a0;
+  align-self: flex-end;
+  background: #35245f;
+  border: 1px solid #6549a0;
 }
+
 .msg.model {
-  align-self:flex-start;
-  background:var(--panel);
-  border:1px solid var(--line);
+  align-self: flex-start;
+  background: var(--panel);
+  border: 1px solid var(--line);
 }
+
 .composer {
-  border:1px solid #514078;
-  background:var(--panel);
-  border-radius:20px;
-  padding:14px;
+  border: 1px solid #514078;
+  background: var(--panel);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 12px;
 }
+
 textarea {
-  width:100%;
-  min-height:75px;
-  resize:vertical;
-  color:white;
-  background:transparent;
-  border:0;
-  outline:0;
-  padding:8px;
-  font-size:16px;
+  width: 100%;
+  min-height: 75px;
+  resize: vertical;
+  color: white;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  padding: 8px;
+  font-size: 16px;
 }
-textarea::placeholder { color:#89829e; }
+
+textarea::placeholder { color: #89829e; }
+
 .composer-bottom {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
-.hint { color:var(--muted);font-size:12px; }
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hint { color: var(--muted); font-size: 12px; }
+
+.attach {
+  background: #29213f;
+  color: white;
+  border: 1px solid #59477e;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
 .send {
-  background:linear-gradient(135deg,var(--purple),var(--purple2));
-  border:0;
-  color:white;
-  border-radius:12px;
-  padding:13px 22px;
-  font-weight:bold;
+  background: linear-gradient(135deg, var(--purple), var(--purple2));
+  border: 0;
+  color: white;
+  border-radius: 12px;
+  padding: 13px 22px;
+  font-weight: bold;
 }
-.send:disabled { opacity:.5;cursor:not-allowed; }
+
+.send:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #29213f;
+  border: 1px solid #59477e;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  max-width: 100%;
+}
+
+.file-chip span {
+  overflow-wrap: anywhere;
+}
+
+.file-chip button {
+  border: 0;
+  background: transparent;
+  color: #ff9eae;
+  padding: 2px 5px;
+}
+
 .disclaimer {
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-  padding:12px 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 12px 0;
 }
-.empty {
-  color:var(--muted);
-  font-size:13px;
-  padding:8px;
-}
-.overlay {
-  display:none;
-}
-@media(max-width:700px) {
+
+.overlay { display: none; }
+
+@media (max-width: 700px) {
   .side {
-    display:none;
-    position:fixed;
-    z-index:10;
-    top:0;bottom:0;left:0;
-    width:min(290px,85vw);
-    box-shadow:10px 0 40px #0009;
+    display: none;
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(290px, 85vw);
+    box-shadow: 10px 0 40px #0009;
   }
-  .side.open { display:flex; }
-  .menu { display:block; }
-  main { padding:0 14px 15px; }
-  .msg { max-width:94%; }
-  .welcome { padding:15px 5px; }
-  .welcome h2 { font-size:21px; }
+
+  .side.open { display: flex; }
+
+  .menu { display: block; }
+
+  main { padding: 0 14px; }
+
+  .msg { max-width: 94%; }
+
+  .welcome { padding: 15px 5px; }
+
+  .welcome h2 { font-size: 21px; }
+
   .overlay.show {
-    display:block;
-    position:fixed;
-    z-index:9;
-    inset:0;
-    background:#0009;
+    display: block;
+    position: fixed;
+    z-index: 9;
+    inset: 0;
+    background: #0009;
   }
+
+  .hint { width: 100%; }
 }
 </style>
 </head>
@@ -259,7 +370,11 @@ textarea::placeholder { color:#89829e; }
 <div class="app">
   <aside class="side" id="sidebar">
     <div class="brand">
-      <div class="fox">🦊</div>
+      <div class="fox">
+        <img
+          src="Screenshot_20261223_100328_com_whatsapp_MediaComposerActivity.jpg"
+          alt="Logo de Kophnem AI">
+      </div>
       <div>
         <strong>Kophnem AI</strong>
         <small>Tu asistente inteligente</small>
@@ -274,7 +389,7 @@ textarea::placeholder { color:#89829e; }
     </div>
 
     <div class="sidefoot">
-      Kophnem AI · Tu espacio de conversación.
+      Kophnem AI · Tu espacio de conversación.<br>
       Las conversaciones se guardan en Cloudflare.
     </div>
   </aside>
@@ -293,7 +408,7 @@ textarea::placeholder { color:#89829e; }
         <div class="mark">🦊</div>
         <h2>Hola, soy <span style="color:#b69aff">Kophnem AI</span></h2>
         <p>
-          Estoy aquí para ayudarte a pensar, aprender,
+          Estoy aquí para ayudarte a pensar, aprender,<br>
           programar y crear. ¡Cuéntame qué necesitas!
         </p>
       </div>
@@ -302,19 +417,37 @@ textarea::placeholder { color:#89829e; }
     </section>
 
     <section class="composer">
-      <textarea id="prompt" placeholder="Escribe tu mensaje a Kophnem AI..."></textarea>
+      <textarea
+        id="prompt"
+        placeholder="Escribe tu mensaje a Kophnem AI..."></textarea>
+
+      <input
+        id="fileInput"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"
+        multiple
+        hidden>
+
+      <div class="attachments" id="attachments"></div>
+
       <div class="composer-bottom">
-        <span class="hint">Enter para enviar · Shift + Enter para nueva línea</span>
-        <button class="send" id="send">Enviar ↗</button>
+        <span class="hint">Puedes adjuntar imágenes, PDF o TXT.</span>
+        <div class="composer-actions">
+          <button class="attach" id="attachButton" type="button">
+            ＋ Adjuntar
+          </button>
+          <button class="send" id="send" type="button">Enviar ➤</button>
+        </div>
       </div>
     </section>
 
     <div class="disclaimer">
-      Kophnem AI funciona mediante Gemini y Cloudflare.
+      Kophnem AI funciona mediante Gemini y Cloudflare.<br>
       No introduzcas contraseñas ni información confidencial.
     </div>
   </main>
 </div>
+
 <script>
 const API = "https://kophnem-ai.suzukawonder975.workers.dev";
 
@@ -326,6 +459,8 @@ const titleBox = document.getElementById("chatTitle");
 const sendButton = document.getElementById("send");
 const sidebar = document.getElementById("sidebar");
 const overlay = document.getElementById("overlay");
+const fileInput = document.getElementById("fileInput");
+const attachmentsBox = document.getElementById("attachments");
 
 let ownerId = localStorage.getItem("kophnem_owner");
 
@@ -336,6 +471,7 @@ if (!ownerId) {
 
 let currentConversation = null;
 let busy = false;
+let selectedFiles = [];
 
 async function api(path, options = {}) {
   const response = await fetch(API + path, {
@@ -346,7 +482,12 @@ async function api(path, options = {}) {
     }
   });
 
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("El servidor devolvió una respuesta no válida.");
+  }
 
   if (!response.ok) {
     throw new Error(data.error || "No se pudo completar la solicitud.");
@@ -415,17 +556,13 @@ async function loadConversations() {
 
       const remove = document.createElement("button");
       remove.className = "delete";
-      remove.textContent = "⋯";
+      remove.textContent = "×";
       remove.title = "Eliminar conversación";
 
       item.appendChild(name);
       item.appendChild(remove);
 
       name.onclick = () => openConversation(conversation.id);
-      item.onclick = event => {
-        if (event.target !== remove) return;
-        event.stopPropagation();
-      };
 
       remove.onclick = async event => {
         event.stopPropagation();
@@ -491,11 +628,12 @@ async function openConversation(id) {
     );
 
     const selected = conversations.conversations.find(item => item.id === id);
+
     titleBox.textContent = selected
       ? selected.title
       : "Conversación";
 
-    data.messages.forEach(message => {
+    (data.messages || []).forEach(message => {
       addMessage(
         message.role === "user" ? "user" : "model",
         message.content
@@ -509,20 +647,129 @@ async function openConversation(id) {
   }
 }
 
+function renderSelectedFiles() {
+  attachmentsBox.innerHTML = "";
+
+  selectedFiles.forEach((file, index) => {
+    const chip = document.createElement("div");
+    chip.className = "file-chip";
+
+    const name = document.createElement("span");
+    name.textContent = file.name;
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.title = "Quitar archivo";
+
+    remove.onclick = () => {
+      selectedFiles.splice(index, 1);
+      renderSelectedFiles();
+    };
+
+    chip.appendChild(name);
+    chip.appendChild(remove);
+    attachmentsBox.appendChild(chip);
+  });
+}
+
+document.getElementById("attachButton").onclick = () => {
+  fileInput.click();
+};
+
+fileInput.onchange = () => {
+  const allowed = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "application/pdf",
+    "text/plain"
+  ];
+
+  for (const file of Array.from(fileInput.files || [])) {
+    if (!allowed.includes(file.type)) {
+      alert("Formato no compatible: " + file.name);
+      continue;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Cada archivo debe pesar como máximo 5 MB: " + file.name);
+      continue;
+    }
+
+    if (selectedFiles.length >= 3) {
+      alert("Puedes adjuntar hasta 3 archivos por mensaje.");
+      break;
+    }
+
+    selectedFiles.push(file);
+  }
+
+  fileInput.value = "";
+  renderSelectedFiles();
+};
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const result = String(reader.result);
+      const comma = result.indexOf(",");
+
+      if (comma < 0) {
+        reject(new Error("No se pudo leer " + file.name));
+        return;
+      }
+
+      resolve({
+        name: file.name,
+        mimeType: file.type,
+        data: result.slice(comma + 1)
+      });
+    };
+
+    reader.onerror = () => {
+      reject(new Error("No se pudo leer " + file.name));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
 async function sendMessage() {
   const message = promptBox.value.trim();
 
-  if (!message || busy) return;
+  if ((!message && selectedFiles.length === 0) || busy) return;
 
   busy = true;
   sendButton.disabled = true;
 
+  const filesForSending = [...selectedFiles];
+
   promptBox.value = "";
-  addMessage("user", message);
+  selectedFiles = [];
+  renderSelectedFiles();
+
+  const displayText = [
+    message,
+    filesForSending.length
+      ? "[Archivos adjuntos: " +
+        filesForSending.map(file => file.name).join(", ") + "]"
+      : ""
+  ].filter(Boolean).join("\n\n");
+
+  addMessage("user", displayText);
 
   try {
     if (!currentConversation) {
       await createConversation();
+    }
+
+    const attachments = [];
+
+    for (const file of filesForSending) {
+      attachments.push(await fileToBase64(file));
     }
 
     const data = await api(
@@ -531,12 +778,14 @@ async function sendMessage() {
         method: "POST",
         body: JSON.stringify({
           ownerId,
-          message
+          message,
+          attachments
         })
       }
     );
 
     addMessage("model", data.reply);
+
     await loadConversations();
 
     const conversations = await api(
@@ -547,7 +796,9 @@ async function sendMessage() {
       item => item.id === currentConversation
     );
 
-    if (selected) titleBox.textContent = selected.title;
+    if (selected) {
+      titleBox.textContent = selected.title;
+    }
 
   } catch (error) {
     showError(error.message);
@@ -570,10 +821,12 @@ promptBox.addEventListener("keydown", event => {
 document.getElementById("newchat").onclick = () => {
   currentConversation = null;
   clearChat();
+  selectedFiles = [];
+  renderSelectedFiles();
   titleBox.textContent = "Nueva conversación";
   closeSidebar();
-  promptBox.focus();
   loadConversations();
+  promptBox.focus();
 };
 
 loadConversations();
