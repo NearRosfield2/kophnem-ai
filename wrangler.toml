@@ -1,0 +1,11 @@
+name = "kophnem-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-22"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kophnem-memory"
+database_id = "PENDIENTE"
